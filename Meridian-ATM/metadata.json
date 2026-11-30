@@ -1,0 +1,6 @@
+{
+  "name": "Meridian ATM Simulation System",
+  "description": "Web-based ATM banking simulation with PIN authentication, deposits, withdrawals, balance inquiries, persistent transaction history, and an admin account management console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

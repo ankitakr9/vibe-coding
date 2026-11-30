@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted role document granting administrative privileges for ATM account management.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified email address of the administrator."
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the administrator who granted this role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "BankAccount": {
+      "title": "BankAccount",
+      "description": "ATM-enabled customer bank account containing balance in cents, salted PIN hash, lockout state, and daily withdrawal limits.",
+      "type": "object",
+      "properties": {
+        "accountNumber": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 12,
+          "pattern": "^[0-9]{12}$",
+          "description": "Unique 12-digit ATM account number."
+        },
+        "cardLast4": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$",
+          "description": "Last 4 digits printed on the virtual EMV card."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account holder."
+        },
+        "holderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full legal name of the account holder."
+        },
+        "holderEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Account holder email address (PII, owner or admin read only)."
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["CHECKING", "SAVINGS"],
+          "description": "Classification of the bank account."
+        },
+        "balanceCents": {
+          "type": "integer",
+          "description": "Current available balance expressed in integer cents (0 to 10000000000)."
+        },
+        "dailyLimitCents": {
+          "type": "integer",
+          "description": "Maximum daily ATM withdrawal allowance in cents (10000 to 5000000)."
+        },
+        "dailyWithdrawnCents": {
+          "type": "integer",
+          "description": "Cumulative ATM withdrawal amount in cents for dailyResetDate."
+        },
+        "dailyResetDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO date (YYYY-MM-DD) for daily withdrawal limit tracking."
+        },
+        "pinHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 hex digest of salted 4-digit ATM PIN."
+        },
+        "pinSalt": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{16,64}$",
+          "description": "Random hex salt used to hash the account PIN."
+        },
+        "failedPinAttempts": {
+          "type": "integer",
+          "description": "Consecutive failed PIN attempts before automatic lockout (0 to 5)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "FROZEN", "LOCKED", "CLOSED"],
+          "description": "Operational state of the bank account. CLOSED is terminal for non-admins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the account was opened."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last account update."
+        }
+      },
+      "required": [
+        "accountNumber",
+        "cardLast4",
+        "ownerUid",
+        "holderName",
+        "holderEmail",
+        "accountType",
+        "balanceCents",
+        "dailyLimitCents",
+        "dailyWithdrawnCents",
+        "dailyResetDate",
+        "pinHash",
+        "pinSalt",
+        "failedPinAttempts",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AtmTransaction": {
+      "title": "AtmTransaction",
+      "description": "Immutable append-only ledger entry recording deposits, withdrawals, balance inquiries, and administrative balance adjustments.",
+      "type": "object",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Human-readable receipt reference identifier."
+        },
+        "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID of the associated BankAccount."
+        },
+        "accountNumber": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 12,
+          "pattern": "^[0-9]{12}$",
+          "description": "12-digit account number associated with this transaction."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "performedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the actor who initiated the transaction."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["DEPOSIT", "WITHDRAWAL", "BALANCE_INQUIRY", "ADMIN_ADJUSTMENT"],
+          "description": "Category of the ATM operation."
+        },
+        "amountCents": {
+          "type": "integer",
+          "description": "Transaction magnitude in integer cents (0 for inquiries, positive for financial mutations)."
+        },
+        "balanceBeforeCents": {
+          "type": "integer",
+          "description": "Account balance in cents immediately prior to this transaction."
+        },
+        "balanceAfterCents": {
+          "type": "integer",
+          "description": "Account balance in cents immediately following this transaction."
+        },
+        "memo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Descriptive note or denomination summary for the receipt."
+        },
+        "terminalId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Identifier of the simulated ATM terminal unit."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the transaction was committed."
+        }
+      },
+      "required": [
+        "referenceCode",
+        "accountId",
+        "accountNumber",
+        "ownerUid",
+        "performedByUid",
+        "type",
+        "amountCents",
+        "balanceBeforeCents",
+        "balanceAfterCents",
+        "memo",
+        "terminalId",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted administrator grant records. Only existing admins may read or manage admin grants."
+    },
+    "/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/BankAccount" },
+      "description": "Customer ATM bank accounts. PII-isolated to account owner and verified administrators."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/AtmTransaction" },
+      "description": "Append-only immutable ledger of ATM withdrawals, deposits, balance inquiries, and admin adjustments."
+    }
+  }
+}
