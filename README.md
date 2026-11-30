@@ -6,7 +6,7 @@ Welcome to **Vibe Coding**, my personal development initiative focused on buildi
 
 This repository is a collection of applications built to explore different programming languages, frameworks, architectures, databases, and software development approaches.
 
-My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, and AI-powered applications**, while continuously improving my software development skills.
+My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, Banking Applications, and AI-powered applications**, while continuously improving my software development skills.
 
 I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate development. My workflow involves designing detailed prompts, reviewing AI-generated code, debugging, customizing features, and improving application functionality.
 
@@ -22,8 +22,9 @@ I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate deve
 - Understand application architecture, REST APIs, and database design.
 - Explore relational and NoSQL databases.
 - Learn full-text search and indexing concepts.
-- Develop interactive applications and banking workflows.
-- Explore real-world attendance management systems.
+- Develop interactive banking and financial applications.
+- Explore secure ATM operations and transaction management.
+- Build real-world attendance management systems.
 - Improve prompt engineering, debugging, and problem-solving skills.
 - Practice AI-assisted development while maintaining code understanding.
 - Learn by building, experimenting, and continuously improving.
@@ -44,8 +45,9 @@ Here are the projects currently available in this repository.
 | 06 | [LumenIndex](./lumenindex) | Full-text search engine for indexing and retrieving web pages and documents with relevance-based ranking. | Java, Spring Boot, MySQL, Apache Lucene, Thymeleaf, Spring Security | 🚧 |
 | 07 | [Alder Bank – Banking Application](./banking-application) | Interactive banking dashboard featuring account management, deposits, withdrawals, fund transfers, and transaction history. | React, TypeScript, Vite, Node.js | 🚧 |
 | 08 | [RollCall – Attendance Management System](./RollCall) | Role-based attendance management platform with administrator, faculty, and student dashboards, attendance analytics, and CSV reporting. | React, TypeScript, Firebase, Firestore, Tailwind CSS, Vite | 🚧 |
+| 09 | [Meridian ATM Simulation System](./Meridian-ATM) | Interactive ATM and banking simulation featuring Google Sign-In, PIN authentication, withdrawals, deposits, digital receipts, transaction history, and administrative account management. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore | 🚧 |
 
-**🎯 Target: 18+ Projects | Currently: 8 Projects | Remaining: 10+**
+**🎯 Target: 18+ Projects | Currently: 9 Projects | Remaining: 9+**
 
 More projects will be added as I continue exploring new technologies and development concepts.
 
@@ -118,10 +120,13 @@ This repository is not restricted to a single technology stack. Each project is 
 - Google Sign-In
 - Firebase Authentication
 - BCrypt Password Hashing
+- SHA-256 Hashing
 - Server-Sent Events (SSE)
 - Dynamic Database Queries
 - Spring Security
 - Role-Based Access Control
+- Firestore Security Rules
+- Atomic Database Operations
 
 ### 🔎 Search Engine Development
 
@@ -134,15 +139,20 @@ This repository is not restricted to a single technology stack. Each project is 
 - Boolean Search Operators
 - Relevance-Based Ranking
 
-### 🏦 Banking Application Development
+### 🏦 Banking & ATM Application Development
 
 - Account Management
+- ATM Simulation
+- PIN-Based Authentication
 - Deposit and Withdrawal Operations
 - Fund Transfers
 - Transaction History
+- Digital Receipts
 - Balance Management
+- Transaction Ledger
+- Daily Withdrawal Limits
+- Card Management
 - Financial Dashboard UI
-- Application State Management
 
 ### 📋 Attendance Management Systems
 
@@ -235,6 +245,9 @@ vibe-coding/
 ├── RollCall/
 │   └── README.md
 │
+├── Meridian-ATM/
+│   └── README.md
+│
 └── README.md
 ```
 
@@ -251,8 +264,9 @@ Each project has its own directory and README file containing its overview, feat
 | Frontend | HTML, CSS, React, Tailwind CSS, Thymeleaf |
 | Database | MySQL, PostgreSQL, MongoDB, Firebase, Firestore |
 | ORM & Persistence | Hibernate, JPA, Drizzle ORM |
-| Authentication & Security | JWT, Firebase Authentication, Spring Security |
+| Authentication & Security | JWT, Firebase Authentication, Spring Security, PIN Security |
 | API Development | REST APIs, JWT, SSE |
+| Banking Systems | ATM Operations, Transaction Management, Account Security |
 | Search Technologies | Apache Lucene, Inverted Indexing, BM25 |
 | AI Development | Google Gemini, Google GenAI SDK, Prompt Engineering |
 | Tools | Git, GitHub, VS Code, Eclipse, Postman, Docker |
