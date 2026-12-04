@@ -1,0 +1,6 @@
+{
+  "name": "Athenaeum Library Management System",
+  "description": "Web-based library management system for cataloging books, issuing and returning loans, searching by title or author, and tracking due dates and overdue fines with role-based Admin and Member access.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,381 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================
+    // Global Hardened Primitives (Phase 3)
+    // =========================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'ak95349135@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // =========================================================
+    // Entity Validation Blueprints (Pillar 2 - Synced with firebase-blueprint.json)
+    // =========================================================
+
+    function isValidCategory(cat) {
+      return cat is string &&
+        cat.size() >= 1 &&
+        cat.size() <= 40 &&
+        cat in [
+          'Computer Science',
+          'Software Engineering',
+          'Architecture & Design',
+          'Literature & History',
+          'Natural Sciences',
+          'Mathematics',
+          'Philosophy',
+          'Economics'
+        ];
+    }
+
+    function isValidCoverKey(key) {
+      return key is string &&
+        key.size() >= 1 &&
+        key.size() <= 24 &&
+        key in ['algorithms', 'architecture', 'literature', 'science', 'typographic'];
+    }
+
+    function isValidBook(data) {
+      return data.keys().hasAll([
+          'title', 'author', 'isbn', 'category', 'publishedYear',
+          'shelfLocation', 'totalCopies', 'availableCopies', 'summary',
+          'coverKey', 'isCatalogVisible', 'lastLoanId', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'author', 'isbn', 'category', 'publishedYear',
+          'shelfLocation', 'totalCopies', 'availableCopies', 'summary',
+          'coverKey', 'isCatalogVisible', 'lastLoanId', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.author is string && data.author.size() >= 1 && data.author.size() <= 120 &&
+        data.isbn is string && data.isbn.size() >= 10 && data.isbn.size() <= 20 && data.isbn.matches('^[0-9Xx\\-]+$') &&
+        isValidCategory(data.category) &&
+        data.publishedYear is int && data.publishedYear >= 1450 && data.publishedYear <= 2100 &&
+        data.shelfLocation is string && data.shelfLocation.size() >= 2 && data.shelfLocation.size() <= 32 && data.shelfLocation.matches('^[A-Z0-9\\-\\. ]+$') &&
+        data.totalCopies is int && data.totalCopies >= 1 && data.totalCopies <= 200 &&
+        data.availableCopies is int && data.availableCopies >= 0 && data.availableCopies <= data.totalCopies &&
+        data.summary is string && data.summary.size() <= 600 &&
+        isValidCoverKey(data.coverKey) &&
+        data.isCatalogVisible is bool &&
+        data.lastLoanId is string && data.lastLoanId.size() <= 128 && data.lastLoanId.matches('^[a-zA-Z0-9_\\-]*$') &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLoan(data) {
+      return data.keys().hasAll([
+          'bookId', 'bookTitle', 'bookAuthor', 'bookIsbn',
+          'userId', 'borrowerName', 'status', 'issuedAt',
+          'dueDate', 'returnedAt', 'fineRatePerDay', 'fineAmount',
+          'finePaid', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bookId', 'bookTitle', 'bookAuthor', 'bookIsbn',
+          'userId', 'borrowerName', 'status', 'issuedAt',
+          'dueDate', 'returnedAt', 'fineRatePerDay', 'fineAmount',
+          'finePaid', 'updatedAt'
+        ]) &&
+        isValidId(data.bookId) &&
+        data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 180 &&
+        data.bookAuthor is string && data.bookAuthor.size() >= 1 && data.bookAuthor.size() <= 120 &&
+        data.bookIsbn is string && data.bookIsbn.size() >= 10 && data.bookIsbn.size() <= 20 && data.bookIsbn.matches('^[0-9Xx\\-]+$') &&
+        isValidId(data.userId) &&
+        data.borrowerName is string && data.borrowerName.size() >= 1 && data.borrowerName.size() <= 100 &&
+        data.status is string && data.status in ['issued', 'returned'] &&
+        data.issuedAt is timestamp &&
+        data.dueDate is timestamp &&
+        (data.returnedAt == null || data.returnedAt is timestamp) &&
+        (data.fineRatePerDay is number && data.fineRatePerDay >= 0 && data.fineRatePerDay <= 25) &&
+        (data.fineAmount is number && data.fineAmount >= 0 && data.fineAmount <= 1000) &&
+        data.finePaid is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemberProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'photoURL', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'role', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.photoURL is string && data.photoURL.size() <= 500 &&
+        data.role is string && data.role in ['member', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemberPrivate(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminUid) {
+      return data.keys().hasAll(['uid', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'grantedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == adminUid &&
+        isValidId(data.grantedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    // =========================================================
+    // Collection: /books/{bookId}
+    // =========================================================
+    match /books/{bookId} {
+      allow get: if isSignedIn() && isValidId(bookId);
+      allow list: if isSignedIn() && resource.data.isCatalogVisible == true;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(bookId) &&
+        isValidBook(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().lastLoanId == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      // Action-Based Update Pattern with Bidirectional Atomic Circulation Verification
+      allow update: if isVerifiedUser() &&
+        isValidId(bookId) &&
+        isValidBook(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Admin full catalog metadata or inventory update
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'author', 'isbn', 'category', 'publishedYear',
+            'shelfLocation', 'totalCopies', 'availableCopies', 'summary',
+            'coverKey', 'isCatalogVisible', 'lastLoanId', 'updatedAt'
+          ])) ||
+          // Action 2: Atomic Member Book Checkout (verifies new Loan created in same batch)
+          (incoming().diff(existing()).affectedKeys().hasOnly(['availableCopies', 'lastLoanId', 'updatedAt']) &&
+            isValidId(incoming().lastLoanId) &&
+            incoming().availableCopies == existing().availableCopies - 1 &&
+            !exists(/databases/$(database)/documents/loans/$(incoming().lastLoanId)) &&
+            getAfter(/databases/$(database)/documents/loans/$(incoming().lastLoanId)).data.bookId == bookId &&
+            getAfter(/databases/$(database)/documents/loans/$(incoming().lastLoanId)).data.userId == request.auth.uid &&
+            getAfter(/databases/$(database)/documents/loans/$(incoming().lastLoanId)).data.status == 'issued') ||
+          // Action 3: Atomic Member Book Return (verifies active Loan transitioned to returned in same batch)
+          (incoming().diff(existing()).affectedKeys().hasOnly(['availableCopies', 'lastLoanId', 'updatedAt']) &&
+            isValidId(incoming().lastLoanId) &&
+            incoming().availableCopies == existing().availableCopies + 1 &&
+            get(/databases/$(database)/documents/loans/$(incoming().lastLoanId)).data.bookId == bookId &&
+            get(/databases/$(database)/documents/loans/$(incoming().lastLoanId)).data.userId == request.auth.uid &&
+            get(/databases/$(database)/documents/loans/$(incoming().lastLoanId)).data.status == 'issued' &&
+            getAfter(/databases/$(database)/documents/loans/$(incoming().lastLoanId)).data.status == 'returned')
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(bookId) &&
+        existing().availableCopies == existing().totalCopies &&
+        isAdmin();
+    }
+
+    // =========================================================
+    // Collection: /loans/{loanId}
+    // =========================================================
+    match /loans/{loanId} {
+      allow get: if isSignedIn() &&
+        isValidId(loanId) &&
+        (existing().userId == request.auth.uid || isAdmin());
+
+      // Pillar 8: Secure list query with zero get()/exists() calls
+      allow list: if isSignedIn() &&
+        (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+
+      // Pillar 7: Atomic book issuance verifies book exists & availableCopies decrements by 1
+      allow create: if isVerifiedUser() &&
+        isValidId(loanId) &&
+        isValidLoan(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'issued' &&
+        incoming().returnedAt == null &&
+        incoming().fineAmount == 0 &&
+        incoming().finePaid == false &&
+        incoming().issuedAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().dueDate > request.time &&
+        exists(/databases/$(database)/documents/books/$(incoming().bookId)) &&
+        get(/databases/$(database)/documents/books/$(incoming().bookId)).data.availableCopies >= 1 &&
+        getAfter(/databases/$(database)/documents/books/$(incoming().bookId)).data.availableCopies ==
+          get(/databases/$(database)/documents/books/$(incoming().bookId)).data.availableCopies - 1;
+
+      // Action-Based Update Pattern with Terminal State Locking (Pillar 4.5, 4.6, 4.9)
+      allow update: if isVerifiedUser() &&
+        isValidId(loanId) &&
+        isValidLoan(incoming()) &&
+        incoming().bookId == existing().bookId &&
+        incoming().userId == existing().userId &&
+        incoming().issuedAt == existing().issuedAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Member returns their own active loan (atomically increments book availableCopies)
+          (existing().userId == request.auth.uid &&
+            existing().status == 'issued' &&
+            incoming().status == 'returned' &&
+            incoming().returnedAt == request.time &&
+            ((request.time <= existing().dueDate && incoming().fineAmount == 0) ||
+             (request.time > existing().dueDate && incoming().fineAmount >= existing().fineRatePerDay)) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'returnedAt', 'fineAmount', 'updatedAt']) &&
+            getAfter(/databases/$(database)/documents/books/$(existing().bookId)).data.availableCopies ==
+              get(/databases/$(database)/documents/books/$(existing().bookId)).data.availableCopies + 1) ||
+          // Action 2: Admin processes return on behalf of member (atomically increments book availableCopies)
+          (isAdmin() &&
+            existing().status == 'issued' &&
+            incoming().status == 'returned' &&
+            incoming().returnedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'returnedAt', 'fineAmount', 'finePaid', 'updatedAt']) &&
+            getAfter(/databases/$(database)/documents/books/$(existing().bookId)).data.availableCopies ==
+              get(/databases/$(database)/documents/books/$(existing().bookId)).data.availableCopies + 1) ||
+          // Action 3: Admin settles/waives fine or adjusts due date on circulation desk
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['dueDate', 'fineAmount', 'finePaid', 'updatedAt']))
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(loanId) &&
+        existing().status == 'returned' &&
+        isAdmin();
+    }
+
+    // =========================================================
+    // Collection: /users/{userId} (Non-PII Profile)
+    // =========================================================
+    match /users/{userId} {
+      allow get: if isSignedIn() &&
+        isValidId(userId) &&
+        (isOwner(userId) || isAdmin());
+
+      // Pillar 8: Zero get()/exists() in list
+      allow list: if isSignedIn() &&
+        (resource.data.uid == request.auth.uid || isBootstrappedAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidMemberProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().role == 'member' || isBootstrappedAdmin());
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidMemberProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Member updates own displayName/photoURL (cannot change role)
+          (isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])) ||
+          // Action 2: Admin updates member role or profile metadata
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'role', 'updatedAt']))
+        );
+
+      allow delete: if false;
+
+      // =========================================================
+      // Subcollection: /users/{userId}/private/{docId} (Isolated PII - Pillar 6)
+      // =========================================================
+      match /private/{docId} {
+        allow get: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(docId) &&
+          (isOwner(userId) || isAdmin());
+
+        allow list: if isSignedIn() &&
+          resource.data.uid == request.auth.uid;
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          docId == 'info' &&
+          isOwner(userId) &&
+          isValidMemberPrivate(incoming(), userId) &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          docId == 'info' &&
+          isOwner(userId) &&
+          isValidMemberPrivate(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if false;
+      }
+    }
+
+    // =========================================================
+    // Collection: /admins/{adminUid} (Trusted RBAC Registry)
+    // =========================================================
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() &&
+        isValidId(adminUid) &&
+        (isOwner(adminUid) || isAdmin());
+
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminRecord(incoming(), adminUid) &&
+        incoming().grantedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        adminUid != request.auth.uid &&
+        isAdmin();
+    }
+  }
+}
