@@ -1,0 +1,332 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ak95349135@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 3 && email.size() <= 254 && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidSeatForCabin(seatNumber, cabinClass) {
+      return (cabinClass == 'business' && seatNumber.matches('^[12][ABEF]$'))
+        || (cabinClass == 'economy' && seatNumber.matches('^([3-9]|10)[A-F]$'));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && isValidEmail(data.email)
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.uid is string && data.uid == adminUid && isValidId(data.uid)
+        && isValidEmail(data.email)
+        && data.grantedBy is string && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFlight(data) {
+      return data.keys().hasAll([
+          'flightNumber', 'originCode', 'originCity', 'destinationCode', 'destinationCity',
+          'departureDate', 'departureTime', 'arrivalTime', 'durationMinutes', 'aircraft',
+          'gate', 'economyPrice', 'businessPrice', 'totalSeats', 'availableSeats',
+          'status', 'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'flightNumber', 'originCode', 'originCity', 'destinationCode', 'destinationCity',
+          'departureDate', 'departureTime', 'arrivalTime', 'durationMinutes', 'aircraft',
+          'gate', 'economyPrice', 'businessPrice', 'totalSeats', 'availableSeats',
+          'status', 'visibility', 'lastBookingId', 'createdAt', 'updatedAt'
+        ])
+        && data.flightNumber is string && data.flightNumber.size() >= 4 && data.flightNumber.size() <= 8
+        && data.flightNumber.matches('^[A-Z]{2}[0-9]{2,5}$')
+        && data.originCode is string && data.originCode.size() == 3 && data.originCode.matches('^[A-Z]{3}$')
+        && data.originCity is string && data.originCity.size() >= 2 && data.originCity.size() <= 60
+        && data.destinationCode is string && data.destinationCode.size() == 3 && data.destinationCode.matches('^[A-Z]{3}$')
+        && data.destinationCode != data.originCode
+        && data.destinationCity is string && data.destinationCity.size() >= 2 && data.destinationCity.size() <= 60
+        && data.departureDate is string && data.departureDate.size() == 10 && data.departureDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.departureTime is string && data.departureTime.size() == 5 && data.departureTime.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && data.arrivalTime is string && data.arrivalTime.size() == 5 && data.arrivalTime.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && data.durationMinutes is number && data.durationMinutes >= 30 && data.durationMinutes <= 1440
+        && data.aircraft is string && data.aircraft.size() >= 2 && data.aircraft.size() <= 60
+        && data.gate is string && data.gate.size() >= 1 && data.gate.size() <= 10 && data.gate.matches('^[A-Z0-9\\-]+$')
+        && data.economyPrice is number && data.economyPrice >= 50 && data.economyPrice <= 10000
+        && data.businessPrice is number && data.businessPrice >= 100 && data.businessPrice <= 25000
+        && data.totalSeats is int && data.totalSeats >= 1 && data.totalSeats <= 400
+        && data.availableSeats is int && data.availableSeats >= 0 && data.availableSeats <= data.totalSeats
+        && data.status in ['scheduled', 'boarding', 'delayed', 'cancelled']
+        && data.visibility in ['public', 'draft']
+        && (!('lastBookingId' in data) || (data.lastBookingId is string && isValidId(data.lastBookingId)))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSeatReservation(data, flightId, seatNumber) {
+      return data.keys().hasAll(['flightId', 'seatNumber', 'cabinClass', 'bookingId', 'status', 'reservedAt'])
+        && data.keys().hasOnly(['flightId', 'seatNumber', 'cabinClass', 'bookingId', 'status', 'reservedAt'])
+        && data.flightId is string && data.flightId == flightId && isValidId(data.flightId)
+        && data.seatNumber is string && data.seatNumber == seatNumber && data.seatNumber.size() >= 2 && data.seatNumber.size() <= 4
+        && data.cabinClass in ['business', 'economy']
+        && isValidSeatForCabin(data.seatNumber, data.cabinClass)
+        && data.bookingId is string && isValidId(data.bookingId)
+        && data.status == 'reserved'
+        && data.reservedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'bookingReference', 'userId', 'flightId', 'flightNumber', 'originCode',
+          'destinationCode', 'departureDate', 'departureTime', 'passengerName',
+          'passengerEmail', 'passportNumber', 'seatNumber', 'cabinClass',
+          'totalPrice', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'bookingReference', 'userId', 'flightId', 'flightNumber', 'originCode',
+          'destinationCode', 'departureDate', 'departureTime', 'passengerName',
+          'passengerEmail', 'passportNumber', 'seatNumber', 'cabinClass',
+          'totalPrice', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.bookingReference is string && data.bookingReference.size() == 6 && data.bookingReference.matches('^[A-Z0-9]{6}$')
+        && data.userId is string && isValidId(data.userId)
+        && data.flightId is string && isValidId(data.flightId)
+        && data.flightNumber is string && data.flightNumber.size() >= 4 && data.flightNumber.size() <= 8
+        && data.flightNumber.matches('^[A-Z]{2}[0-9]{2,5}$')
+        && data.originCode is string && data.originCode.size() == 3 && data.originCode.matches('^[A-Z]{3}$')
+        && data.destinationCode is string && data.destinationCode.size() == 3 && data.destinationCode.matches('^[A-Z]{3}$')
+        && data.departureDate is string && data.departureDate.size() == 10 && data.departureDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.departureTime is string && data.departureTime.size() == 5 && data.departureTime.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && data.passengerName is string && data.passengerName.size() >= 2 && data.passengerName.size() <= 100
+        && isValidEmail(data.passengerEmail)
+        && data.passportNumber is string && data.passportNumber.size() >= 5 && data.passportNumber.size() <= 20
+        && data.passportNumber.matches('^[A-Z0-9\\-]+$')
+        && data.seatNumber is string && data.seatNumber.size() >= 2 && data.seatNumber.size() <= 4
+        && data.cabinClass in ['business', 'economy']
+        && isValidSeatForCabin(data.seatNumber, data.cabinClass)
+        && data.totalPrice is number && data.totalPrice >= 50 && data.totalPrice <= 25000
+        && data.status in ['confirmed', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function matchesFlightFare(data, flightData) {
+      return data.flightNumber == flightData.flightNumber
+        && data.originCode == flightData.originCode
+        && data.destinationCode == flightData.destinationCode
+        && data.departureDate == flightData.departureDate
+        && data.departureTime == flightData.departureTime
+        && (
+          (data.cabinClass == 'business' && data.totalPrice == flightData.businessPrice) ||
+          (data.cabinClass == 'economy' && data.totalPrice == flightData.economyPrice)
+        );
+    }
+
+    // --- Collection: users (PII Isolated) ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && isOwner(userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'phone', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'phone', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // --- Collection: admins (RBAC Registry) ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming(), adminUid)
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    // --- Collection: flights (Catalog + Seat Inventory) ---
+    match /flights/{flightId} {
+      allow get: if isValidId(flightId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if existing().visibility == 'public' || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(flightId)
+        && isValidFlight(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(flightId)
+        && isValidFlight(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Admin full flight schedule management
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'flightNumber', 'originCode', 'originCity', 'destinationCode', 'destinationCity',
+            'departureDate', 'departureTime', 'arrivalTime', 'durationMinutes', 'aircraft',
+            'gate', 'economyPrice', 'businessPrice', 'totalSeats', 'availableSeats',
+            'status', 'visibility', 'lastBookingId', 'updatedAt'
+          ])) ||
+          // Action 2: Passenger atomic seat booking decrement (-1) tied to a newly created booking
+          (existing().visibility == 'public'
+            && existing().status != 'cancelled'
+            && existing().availableSeats > 0
+            && incoming().availableSeats == existing().availableSeats - 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['availableSeats', 'lastBookingId', 'updatedAt'])
+            && 'lastBookingId' in incoming()
+            && !exists(/databases/$(database)/documents/bookings/$(incoming().lastBookingId))
+            && getAfter(/databases/$(database)/documents/bookings/$(incoming().lastBookingId)).data.userId == request.auth.uid
+            && getAfter(/databases/$(database)/documents/bookings/$(incoming().lastBookingId)).data.flightId == flightId
+            && getAfter(/databases/$(database)/documents/bookings/$(incoming().lastBookingId)).data.status == 'confirmed') ||
+          // Action 3: Passenger atomic seat cancellation release (+1) tied to a booking transitioning confirmed -> cancelled
+          (existing().visibility == 'public'
+            && incoming().availableSeats == existing().availableSeats + 1
+            && incoming().availableSeats <= existing().totalSeats
+            && incoming().diff(existing()).affectedKeys().hasOnly(['availableSeats', 'lastBookingId', 'updatedAt'])
+            && 'lastBookingId' in incoming()
+            && get(/databases/$(database)/documents/bookings/$(incoming().lastBookingId)).data.userId == request.auth.uid
+            && get(/databases/$(database)/documents/bookings/$(incoming().lastBookingId)).data.flightId == flightId
+            && get(/databases/$(database)/documents/bookings/$(incoming().lastBookingId)).data.status == 'confirmed'
+            && getAfter(/databases/$(database)/documents/bookings/$(incoming().lastBookingId)).data.status == 'cancelled')
+        );
+
+      allow delete: if isAdmin() && isValidId(flightId);
+
+      // --- Subcollection: seats (Non-PII Occupancy Locks) ---
+      match /seats/{seatNumber} {
+        allow get: if isValidId(flightId) && isValidId(seatNumber) && (existing().status == 'reserved' || isAdmin());
+        allow list: if isValidId(flightId) && (existing().status == 'reserved' || isAdmin());
+
+        allow create: if isVerifiedUser()
+          && isValidId(flightId)
+          && isValidId(seatNumber)
+          && isValidSeatReservation(incoming(), flightId, seatNumber)
+          && incoming().reservedAt == request.time
+          && get(/databases/$(database)/documents/flights/$(flightId)).data.visibility == 'public'
+          && get(/databases/$(database)/documents/flights/$(flightId)).data.status != 'cancelled'
+          && getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.userId == request.auth.uid
+          && getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.flightId == flightId
+          && getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.seatNumber == seatNumber;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(flightId)
+          && isValidId(seatNumber)
+          && (
+            isAdmin() ||
+            (get(/databases/$(database)/documents/bookings/$(existing().bookingId)).data.userId == request.auth.uid
+              && getAfter(/databases/$(database)/documents/bookings/$(existing().bookingId)).data.status == 'cancelled')
+          );
+      }
+    }
+
+    // --- Collection: bookings (PII Isolated Reservations) ---
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && isValidId(bookingId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'confirmed'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/flights/$(incoming().flightId))
+        && get(/databases/$(database)/documents/flights/$(incoming().flightId)).data.visibility == 'public'
+        && get(/databases/$(database)/documents/flights/$(incoming().flightId)).data.status != 'cancelled'
+        && matchesFlightFare(incoming(), get(/databases/$(database)/documents/flights/$(incoming().flightId)).data)
+        && existsAfter(/databases/$(database)/documents/flights/$(incoming().flightId)/seats/$(incoming().seatNumber));
+
+      allow update: if isVerifiedUser()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().userId == existing().userId
+        && incoming().flightId == existing().flightId
+        && incoming().bookingReference == existing().bookingReference
+        && incoming().seatNumber == existing().seatNumber
+        && incoming().cabinClass == existing().cabinClass
+        && incoming().totalPrice == existing().totalPrice
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Passenger cancels own confirmed booking (cancelled is terminal)
+          (existing().userId == request.auth.uid
+            && existing().status == 'confirmed'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          // Action 2: Admin override & passenger detail correction
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'passengerName', 'passportNumber', 'updatedAt'
+          ]))
+        );
+
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+  }
+}

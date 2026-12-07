@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Air — Airline Reservation System",
+  "description": "Search flights by origin, destination, and date, inspect real-time aircraft cabin seat availability, book tickets with electronic boarding passes, and manage schedules from the admin flight operations console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

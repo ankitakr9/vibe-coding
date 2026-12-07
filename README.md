@@ -6,7 +6,7 @@ Welcome to **Vibe Coding**, my personal development initiative focused on buildi
 
 This repository is a collection of applications built to explore different programming languages, frameworks, architectures, databases, and software development approaches.
 
-My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, Banking Applications, Library Management Systems, and AI-powered applications**, while continuously improving my software development skills.
+My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, Banking Applications, Library Management Systems, Airline Reservation Systems, and AI-powered applications**, while continuously improving my software development skills.
 
 I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate development. My workflow involves designing detailed prompts, reviewing AI-generated code, debugging, customizing features, and improving application functionality.
 
@@ -27,6 +27,9 @@ I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate deve
 - Build real-world attendance management systems.
 - Develop library management and book circulation applications.
 - Explore role-based access control and real-time inventory management.
+- Build airline reservation and flight booking applications.
+- Explore interactive aircraft seat selection and real-time availability.
+- Understand digital boarding passes and passenger booking workflows.
 - Improve prompt engineering, debugging, and problem-solving skills.
 - Practice AI-assisted development while maintaining code understanding.
 - Learn by building, experimenting, and continuously improving.
@@ -49,8 +52,9 @@ Here are the projects currently available in this repository.
 | 08 | [RollCall – Attendance Management System](./RollCall) | Role-based attendance management platform with administrator, faculty, and student dashboards, attendance analytics, and CSV reporting. | React, TypeScript, Firebase, Firestore, Tailwind CSS, Vite | 🚧 |
 | 09 | [Meridian ATM Simulation System](./Meridian-ATM) | Interactive ATM and banking simulation featuring Google Sign-In, PIN authentication, withdrawals, deposits, digital receipts, transaction history, and administrative account management. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore | 🚧 |
 | 10 | [Athenaeum – Library Management System](./Athenaeum) | Full-stack library management platform featuring book cataloging, inventory management, member management, borrowing, returns, overdue fine tracking, and librarian administration. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore, Vite | 🚧 |
+| 11 | [Meridian Air – Airline Reservation System](./Meridian-Air) | Full-stack airline reservation platform featuring flight search, real-time aircraft seat selection, passenger bookings, digital boarding passes, PNR generation, and flight operations management. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore | 🚧 |
 
-**🎯 Target: 18+ Projects | Currently: 10 Projects | Remaining: 8+**
+**🎯 Target: 18+ Projects | Currently: 11 Projects | Remaining: 7+**
 
 More projects will be added as I continue exploring new technologies and development concepts.
 
@@ -188,6 +192,25 @@ This repository is not restricted to a single technology stack. Each project is 
 - Firestore Security Rules
 - Atomic Database Batch Writes
 
+### ✈️ Airline Reservation Systems
+
+- Flight Search and Timetable Management
+- Airport and Destination Filtering
+- Cabin Class Selection
+- Interactive Aircraft Seat Maps
+- Real-Time Seat Availability
+- Passenger Information Management
+- Flight Ticket Booking
+- PNR Generation
+- Digital Boarding Passes
+- Booking Cancellation
+- Flight Schedule Management
+- Fare and Gate Management
+- Passenger Reservation Monitoring
+- Airline Operations Dashboard
+- Firestore Security Rules
+- Atomic Database Operations
+
 ### 🤖 AI & Modern Development
 
 - Google AI Studio (Gemini)
@@ -283,6 +306,17 @@ vibe-coding/
 │   ├── src/
 │   └── README.md
 │
+├── Meridian-Air/
+│   ├── docs/
+│   │   └── screenshots/
+│   │       ├── flight-search.png
+│   │       ├── seat-selection.png
+│   │       ├── passenger-booking.png
+│   │       ├── boarding-pass.png
+│   │       └── admin-dashboard.png
+│   ├── src/
+│   └── README.md
+│
 └── README.md
 ```
 
@@ -304,6 +338,7 @@ Each project has its own directory and README file containing its overview, feat
 | Banking Systems | ATM Operations, Transaction Management, Account Security |
 | Attendance Systems | Role-Based Access, Attendance Tracking, Analytics |
 | Library Systems | Catalog Management, Book Circulation, Inventory, Fine Tracking |
+| Airline Systems | Flight Booking, Seat Selection, Passenger Reservations, Boarding Passes |
 | Search Technologies | Apache Lucene, Inverted Indexing, BM25 |
 | AI Development | Google Gemini, Google GenAI SDK, Prompt Engineering |
 | Tools | Git, GitHub, VS Code, Eclipse, Postman, Docker |
