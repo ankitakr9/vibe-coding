@@ -1,0 +1,362 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ak95349135@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidHighlights(list) {
+      return list is list &&
+        list.size() <= 6 &&
+        (list.size() == 0 || (list[0] is string && list[0].size() >= 1 && list[0].size() <= 60));
+    }
+
+    // Pillar 2: Validation Blueprints (called on both create and update)
+    function isValidPlace(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'city', 'neighborhood', 'address',
+          'summary', 'description', 'priceTier', 'rating', 'hours',
+          'highlights', 'imageUrl', 'website', 'featured', 'status',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'category', 'city', 'neighborhood', 'address',
+          'summary', 'description', 'priceTier', 'rating', 'hours',
+          'highlights', 'imageUrl', 'website', 'featured', 'status',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.category is string && data.category in ['hotel', 'restaurant', 'attraction'] &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+        data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 80 &&
+        data.address is string && data.address.size() >= 4 && data.address.size() <= 160 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 240 &&
+        data.description is string && data.description.size() >= 20 && data.description.size() <= 1600 &&
+        data.priceTier is string && data.priceTier in ['$', '$$', '$$$', '$$$$'] &&
+        (data.rating is int || data.rating is float) && data.rating >= 1 && data.rating <= 5 &&
+        data.hours is string && data.hours.size() >= 2 && data.hours.size() <= 80 &&
+        isValidHighlights(data.highlights) &&
+        data.imageUrl is string && data.imageUrl.size() <= 300 &&
+        data.imageUrl.matches('^(|/src/assets/images/[a-zA-Z0-9_\\-\\.]+|https://[a-zA-Z0-9\\-\\.]+/.*)$') &&
+        data.website is string && data.website.size() <= 200 &&
+        data.website.matches('^(|https://[a-zA-Z0-9\\-\\.]+(/.*)?)$') &&
+        data.featured is bool &&
+        data.status is string && data.status in ['published', 'archived'] &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data, placeId) {
+      return data.keys().hasAll([
+          'placeId', 'authorId', 'authorName', 'rating',
+          'comment', 'visitDate', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'placeId', 'authorId', 'authorName', 'rating',
+          'comment', 'visitDate', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.placeId) && data.placeId == placeId &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        (data.rating is int || data.rating is float) && data.rating >= 1 && data.rating <= 5 &&
+        data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 600 &&
+        data.visitDate is string && data.visitDate.size() <= 20 && data.visitDate.matches('^[0-9]{4}-[0-9]{2}$') &&
+        data.status is string && data.status in ['visible', 'hidden'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'homeCity', 'preferredCategory', 'bio', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'homeCity', 'preferredCategory', 'bio', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) && data.uid == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.homeCity is string && data.homeCity.size() <= 60 &&
+        data.preferredCategory is string && data.preferredCategory in ['all', 'hotel', 'restaurant', 'attraction'] &&
+        data.bio is string && data.bio.size() <= 240 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) && data.uid == userId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSavedPlace(data, userId, placeId) {
+      return data.keys().hasAll([
+          'userId', 'placeId', 'placeName', 'placeCity', 'placeCategory', 'note', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'placeId', 'placeName', 'placeCity', 'placeCategory', 'note', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) && data.userId == userId &&
+        isValidId(data.placeId) && data.placeId == placeId &&
+        data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 100 &&
+        data.placeCity is string && data.placeCity.size() >= 1 && data.placeCity.size() <= 60 &&
+        data.placeCategory is string && data.placeCategory in ['hotel', 'restaurant', 'attraction'] &&
+        data.note is string && data.note.size() <= 240 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll(['uid', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'grantedBy', 'createdAt']) &&
+        isValidId(data.uid) && data.uid == adminId &&
+        isValidId(data.grantedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    // Collection 1: /places/{placeId}
+    match /places/{placeId} {
+      allow get: if isValidId(placeId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(placeId) &&
+        isValidPlace(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(placeId) &&
+        isValidPlace(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'city', 'neighborhood', 'address',
+            'summary', 'description', 'priceTier', 'rating', 'hours',
+            'highlights', 'imageUrl', 'website', 'featured', 'status', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(placeId) && isAdmin();
+
+      // Subcollection: /places/{placeId}/reviews/{reviewId}
+      match /reviews/{reviewId} {
+        allow get: if isValidId(placeId) && isValidId(reviewId) && (
+          existing().status == 'visible' ||
+          (isSignedIn() && existing().authorId == request.auth.uid) ||
+          isAdmin()
+        );
+        allow list: if resource.data.status == 'visible' ||
+          (isSignedIn() && resource.data.authorId == request.auth.uid) ||
+          isAdmin();
+
+        allow create: if isVerifiedUser() &&
+          isValidId(placeId) &&
+          isValidId(reviewId) &&
+          isValidReview(incoming(), placeId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().status == 'visible' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/places/$(placeId)) &&
+          get(/databases/$(database)/documents/places/$(placeId)).data.status == 'published';
+
+        allow update: if isVerifiedUser() &&
+          isValidId(placeId) &&
+          isValidId(reviewId) &&
+          isValidReview(incoming(), placeId) &&
+          incoming().placeId == existing().placeId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            // Action: Author edits own visible review
+            (
+              existing().authorId == request.auth.uid &&
+              existing().status == 'visible' &&
+              incoming().status == 'visible' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'rating', 'comment', 'visitDate', 'updatedAt'])
+            ) ||
+            // Action: Admin moderates review visibility
+            (
+              isAdmin() &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(placeId) &&
+          isValidId(reviewId) &&
+          (existing().authorId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // Collection 2: /users/{userId} (Non-PII traveler profile)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'homeCity', 'preferredCategory', 'bio', 'updatedAt'])
+          ) ||
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'homeCity', 'preferredCategory', 'bio', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Subcollection: /users/{userId}/private/{docId} (Strict PII Isolation)
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'info' && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          docId == 'info' &&
+          isOwner(userId) &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().uid == request.auth.uid &&
+          incoming().email == request.auth.token.email &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          docId == 'info' &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            (
+              isOwner(userId) &&
+              incoming().email == request.auth.token.email &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt'])
+            ) ||
+            (
+              isAdmin() &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && docId == 'info' && (isOwner(userId) || isAdmin());
+      }
+
+      // Subcollection: /users/{userId}/savedPlaces/{placeId}
+      match /savedPlaces/{placeId} {
+        allow get: if isValidId(userId) && isValidId(placeId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (
+          (isOwner(userId) && resource.data.userId == request.auth.uid) ||
+          isAdmin()
+        );
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(placeId) &&
+          isOwner(userId) &&
+          isValidSavedPlace(incoming(), userId, placeId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/places/$(placeId)) &&
+          get(/databases/$(database)/documents/places/$(placeId)).data.status == 'published';
+
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(placeId) &&
+          isValidSavedPlace(incoming(), userId, placeId) &&
+          incoming().userId == existing().userId &&
+          incoming().placeId == existing().placeId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['placeName', 'placeCity', 'placeCategory', 'note', 'updatedAt'])
+            ) ||
+            (
+              isAdmin() &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['placeName', 'placeCity', 'placeCategory', 'note', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(placeId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Collection 3: /admins/{adminId}
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(adminId) &&
+        isValidAdminRecord(incoming(), adminId) &&
+        incoming().grantedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(adminId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "entities": {
+    "Place": {
+      "title": "Place",
+      "description": "A city guide entry representing a hotel, restaurant, or tourist attraction.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Official name of the hotel, restaurant, or attraction."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["hotel", "restaurant", "attraction"],
+          "description": "Primary guide category."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "City name where the place is located."
+        },
+        "neighborhood": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "District or neighborhood within the city."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160,
+          "description": "Street address."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 240,
+          "description": "Concise editorial deck shown on directory cards."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1600,
+          "description": "Full editorial monograph description."
+        },
+        "priceTier": {
+          "type": "string",
+          "enum": ["$", "$$", "$$$", "$$$$"],
+          "description": "Indicative price level."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Curated editorial rating between 1.0 and 5.0."
+        },
+        "hours": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Opening hours or check-in schedule."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 6 concise key highlights (max 60 chars each)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^(|/src/assets/images/[a-zA-Z0-9_\\-\\.]+|https://[a-zA-Z0-9\\-\\.]+/.*)$",
+          "description": "Validated image path or HTTPS URL."
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(|https://[a-zA-Z0-9\\-\\.]+(/.*)?)$",
+          "description": "Optional official HTTPS website URL."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the place is highlighted in the lead showcase."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "archived"],
+          "description": "Publication visibility state."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created the entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "city",
+        "neighborhood",
+        "address",
+        "summary",
+        "description",
+        "priceTier",
+        "rating",
+        "hours",
+        "highlights",
+        "imageUrl",
+        "website",
+        "featured",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "A traveler review and rating attached to a published city place.",
+      "type": "object",
+      "properties": {
+        "placeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "number"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "visitDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["visible", "hidden"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "placeId",
+        "authorId",
+        "authorName",
+        "rating",
+        "comment",
+        "visitDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe traveler profile preferences without PII or role escalation fields.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "homeCity": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "preferredCategory": {
+          "type": "string",
+          "enum": ["all", "hotel", "restaurant", "attraction"]
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "homeCity",
+        "preferredCategory",
+        "bio",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record containing verified user email.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "SavedPlace": {
+      "title": "SavedPlace",
+      "description": "A user's bookmarked city place and personal itinerary note.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "placeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "placeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "placeCity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "placeCategory": {
+          "type": "string",
+          "enum": ["hotel", "restaurant", "attraction"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "placeId",
+        "placeName",
+        "placeCity",
+        "placeCategory",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin role assignment document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/places/{placeId}": {
+      "schema": { "$ref": "#/entities/Place" },
+      "description": "Public directory of hotels, restaurants, and tourist attractions managed by admins."
+    },
+    "/places/{placeId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Traveler reviews for published city places."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Traveler profile preferences isolated from PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated private PII document (docId = 'info')."
+    },
+    "/users/{userId}/savedPlaces/{placeId}": {
+      "schema": { "$ref": "#/entities/SavedPlace" },
+      "description": "Personal bookmarked itinerary places belonging to a user."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-trusted admin membership records."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Meridian Smart City Guide",
+  "description": "An editorial smart city guide for discovering curated hotels, restaurants, and tourist attractions across global cities with category and location search, traveler profiles, saved itineraries, and an admin management console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

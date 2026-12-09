@@ -1,0 +1,303 @@
+import { Place } from '../types/cityGuide';
+
+export const HERO_SKYLINE_IMAGE = '/src/assets/images/hero_city_skyline_1796663865881.jpg';
+
+export const IMAGE_PRESETS: { label: string; url: string }[] = [
+  {
+    label: 'Archival Typographic Card (No Photo)',
+    url: '',
+  },
+  {
+    label: 'Limestone Courtyard Boutique Hotel',
+    url: '/src/assets/images/hotel_alpine_grand_1796663866231.jpg',
+  },
+  {
+    label: 'Kyoto Hinoki Garden Ryokan',
+    url: '/src/assets/images/hotel_kyoto_ryokan_1796663866882.jpg',
+  },
+  {
+    label: 'Heritage Linen Dining Room',
+    url: '/src/assets/images/restaurant_bistro_terrace_1796663868788.jpg',
+  },
+  {
+    label: 'Glass Botanical Conservatory Pavilion',
+    url: '/src/assets/images/attraction_botanical_conservatory_1796663868374.jpg',
+  },
+  {
+    label: 'Lisbon Hillside Tram Quarter',
+    url: '/src/assets/images/attraction_historic_tram_quarter_1796663870036.jpg',
+  },
+  {
+    label: 'European Lakeside Waterfront Skyline',
+    url: '/src/assets/images/hero_city_skyline_1796663865881.jpg',
+  },
+];
+
+export const STARTER_PLACES: Place[] = [
+  {
+    id: 'zurich-maison-limmat',
+    name: 'Maison Limmat',
+    category: 'hotel',
+    city: 'Zurich',
+    neighborhood: 'Altstadt',
+    address: 'Limmatquai 64, 8001 Zurich',
+    summary:
+      'Restored 19th-century townhouse hotel pairing honed Swiss limestone arcades with quiet courtyard suites steps from the river promenade.',
+    description:
+      'Occupying a sequence of three interconnected guild townhouses along the Limmat, Maison Limmat distills Swiss architectural restraint into a 34-room sanctuary. Arched steel-framed doors open onto a private olive and hornbeam courtyard, while upper suites frame unobstructed views of the Grossmunster spires. Guests receive complimentary city transit passes and morning pastries baked in-house.',
+    priceTier: '$$$$',
+    rating: 4.9,
+    hours: 'Check-in 15:00 · Concierge 24 Hours',
+    highlights: [
+      'Private limestone courtyard lounge',
+      'Complimentary Zurich ZVV transit pass',
+      'Direct riverfront promenade access',
+      'Architectural library and espresso bar',
+    ],
+    imageUrl: '/src/assets/images/hotel_alpine_grand_1796663866231.jpg',
+    website: 'https://www.zuerich.com',
+    featured: true,
+    status: 'published',
+    createdBy: 'curated-preview',
+    isPreviewOnly: true,
+  },
+  {
+    id: 'kyoto-hinoki-pavilion',
+    name: 'Kamo Hinoki Ryokan',
+    category: 'hotel',
+    city: 'Kyoto',
+    neighborhood: 'Gion Shirakawa',
+    address: '218 Shinmonzen-dori, Higashiyama-ku, Kyoto',
+    summary:
+      'Contemporary cedar-framed ryokan overlooking a quiet maple moss garden in central Higashiyama, crafted by third-generation Kyoto joiners.',
+    description:
+      'Set behind a low plaster wall along the willow-lined Shirakawa canal, Kamo Hinoki Ryokan bridges traditional sukiya craftsmanship with contemporary spatial calm. Every suite features hand-planed hinoki cypress soaking tubs, woven Kumamoto tatami alcoves, and floor-to-ceiling sliding glass calibrated to frame seasonal garden light.',
+    priceTier: '$$$$',
+    rating: 4.9,
+    hours: 'Check-in 15:00 · Check-out 11:00',
+    highlights: [
+      'Private hinoki cypress soaking baths',
+      'Enclosed moss and Japanese maple garden',
+      'Seasonal kaiseki breakfast served in-suite',
+      'Five-minute walk to Gion heritage lanes',
+    ],
+    imageUrl: '/src/assets/images/hotel_kyoto_ryokan_1796663866882.jpg',
+    website: 'https://kyoto.travel',
+    featured: true,
+    status: 'published',
+    createdBy: 'curated-preview',
+    isPreviewOnly: true,
+  },
+  {
+    id: 'zurich-kronenhalle-brasserie',
+    name: 'Brasserie Lindenhof',
+    category: 'restaurant',
+    city: 'Zurich',
+    neighborhood: 'Lindenhof',
+    address: 'Pfalzgasse 12, 8001 Zurich',
+    summary:
+      'Seasonal Alpine-European dining room set inside a brick-and-timber heritage hall, known for lake perch, cellar vintages, and courtyard lunches.',
+    description:
+      'Housed beneath heavy oak beams in a former silk warehouse near Lindenhof hill, Brasserie Lindenhof celebrates regional producers from Lake Zurich and the Graubunden valleys. Crisp linen tables, hand-thrown stoneware, and warm brass pendants create an unhurried evening cadence anchored by wood-fired lake trout and aged Alpine cheeses.',
+    priceTier: '$$$',
+    rating: 4.8,
+    hours: 'Tue–Sun 11:30–23:00',
+    highlights: [
+      'Line-caught Lake Zurich perch daily',
+      'Heated cobblestone courtyard terrace',
+      'Curated Swiss & Piedmont cellar list',
+      'Reservations recommended for dinner',
+    ],
+    imageUrl: '/src/assets/images/restaurant_bistro_terrace_1796663868788.jpg',
+    website: 'https://www.zuerich.com',
+    featured: true,
+    status: 'published',
+    createdBy: 'curated-preview',
+    isPreviewOnly: true,
+  },
+  {
+    id: 'singapore-marina-conservatory',
+    name: 'Cloud Pavilion & Botanical Museum',
+    category: 'attraction',
+    city: 'Singapore',
+    neighborhood: 'Marina Bay',
+    address: '18 Marina Gardens Dr, Singapore 018953',
+    summary:
+      'Climate-engineered glass geodesic dome and brutalist concrete museum pavilion celebrating rare montane flora and sustainable urban design.',
+    description:
+      'An icon of bioclimatic civic architecture, the Cloud Pavilion pairs a column-free steel gridshell conservatory with an adjacent daylight-filtered contemporary design museum. Raised misted walkways spiral past rare orchids and ferns while passive thermal cooling systems showcase Singapore’s next-generation smart city engineering.',
+    priceTier: '$$',
+    rating: 4.9,
+    hours: 'Daily 09:00–21:00',
+    highlights: [
+      'Zero-column glass conservatory dome',
+      'Reflecting pool & architectural museum wing',
+      'Passive climate-controlled walking trails',
+      'Direct MRT Bayfront station walkway',
+    ],
+    imageUrl: '/src/assets/images/attraction_botanical_conservatory_1796663868374.jpg',
+    website: 'https://www.visitsingapore.com',
+    featured: true,
+    status: 'published',
+    createdBy: 'curated-preview',
+    isPreviewOnly: true,
+  },
+  {
+    id: 'lisbon-alfama-tramway',
+    name: 'Calçada da Bica & Tram 28 Ridge',
+    category: 'attraction',
+    city: 'Lisbon',
+    neighborhood: 'Bica & Alfama',
+    address: 'Rua da Bica de Duarte Belo, 1200-054 Lisbon',
+    summary:
+      'Steep heritage cobblestone incline lined with hand-glazed azulejo facades, classic yellow streetcars, and panoramic Tagus River overlooks.',
+    description:
+      'Connecting the bustling riverfront avenues to Lisbon’s upper Bairro Alto terraces, the Bica ridge offers one of Europe’s most evocative urban walks. Morning light illuminates centuries-old ceramic tilework and wrought-iron balconies as vintage Remodelado trams climb the granite gradient toward the Santa Catarina belvedere.',
+    priceTier: '$',
+    rating: 4.7,
+    hours: 'Open 24 Hours · Trams 06:00–22:30',
+    highlights: [
+      'Historic 1930s Remodelado tram corridor',
+      'Unobstructed Tagus estuary views',
+      'Preserved 18th-century azulejo facades',
+      'Connected to Miradouro de Santa Catarina',
+    ],
+    imageUrl: '/src/assets/images/attraction_historic_tram_quarter_1796663870036.jpg',
+    website: 'https://www.visitlisboa.com',
+    featured: true,
+    status: 'published',
+    createdBy: 'curated-preview',
+    isPreviewOnly: true,
+  },
+  {
+    id: 'zurich-lakefront-promenade',
+    name: 'Seefeld Promenade & Pavilions',
+    category: 'attraction',
+    city: 'Zurich',
+    neighborhood: 'Seefeld',
+    address: 'Bellerivestrasse 10, 8008 Zurich',
+    summary:
+      'Three-kilometer landscaped lakeside walkway dotted with timber bathing houses, civic ferries, cycling lanes, and modernist sculpture parks.',
+    description:
+      'Designed as Zurich’s living civic waterfront, the Seefeld Promenade links the historic Quaibrücke bridge to peaceful chestnut-shaded lawns along Lake Zurich. Electric solar ferries depart every twenty minutes from the wooden piers, while timber cultural pavilions host seasonal photography exhibitions and lakeside cafés.',
+    priceTier: '$',
+    rating: 4.8,
+    hours: 'Open Daily · Ferries 07:00–21:00',
+    highlights: [
+      'Car-free lakeside walking & cycling path',
+      'Public timber bathing enclosures',
+      'Scheduled electric harbor ferries',
+      'Views toward the Glarus Alps',
+    ],
+    imageUrl: '/src/assets/images/hero_city_skyline_1796663865881.jpg',
+    website: 'https://www.zuerich.com',
+    featured: false,
+    status: 'published',
+    createdBy: 'curated-preview',
+    isPreviewOnly: true,
+  },
+  {
+    id: 'kyoto-nishiki-kappo',
+    name: 'Kappo Teramachi Counter',
+    category: 'restaurant',
+    city: 'Kyoto',
+    neighborhood: 'Nakagyo',
+    address: '412 Teramachi-dori, Nakagyo-ku, Kyoto',
+    summary:
+      'Intimate twelve-seat Kyoto vegetable and charcoal-grill counter sourcing morning harvests directly from Ohara organic hill farms.',
+    description:
+      'Focused on heirloom Kyo-yasai produce and binchotan-grilled seasonal fish, Kappo Teramachi offers a direct conversation between chef and guest across a single slab of unvarnished cedar. Tasting courses shift weekly according to micro-seasons, accompanied by small-batch Fushimi junmai sake poured in hand-blown glass.',
+    priceTier: '$$$',
+    rating: 4.8,
+    hours: 'Wed–Sun 17:30–22:00',
+    highlights: [
+      '12-seat cedar chef counter',
+      'Daily Ohara heirloom vegetable menu',
+      'Fushimi artisanal sake pairings',
+      'English seasonal menu notes provided',
+    ],
+    imageUrl: '',
+    website: 'https://kyoto.travel',
+    featured: false,
+    status: 'published',
+    createdBy: 'curated-preview',
+    isPreviewOnly: true,
+  },
+  {
+    id: 'lisbon-chiado-casa-hotel',
+    name: 'Casa do Largo Chiado',
+    category: 'hotel',
+    city: 'Lisbon',
+    neighborhood: 'Chiado',
+    address: 'Largo do Chiado 28, 1200-108 Lisbon',
+    summary:
+      'Sun-drenched Pombaline townhouse hotel with tall shuttered balconies, Portuguese terracotta floors, and a quiet rooftop reading terrace.',
+    description:
+      'Overlooking the literary bookshops and neoclassical plazas of Chiado, Casa do Largo preserves the timber anti-seismic cage architecture of 18th-century Lisbon while introducing airy linen interiors. Guests start mornings with warm pastel de nata and regional espresso on the fourth-floor terrace looking south toward the river.',
+    priceTier: '$$$',
+    rating: 4.7,
+    hours: 'Check-in 14:00 · Front Desk 24 Hours',
+    highlights: [
+      'Restored Pombaline heritage facades',
+      'Rooftop Tagus-view reading terrace',
+      'Steps from Baixa-Chiado metro hub',
+      'Curated neighborhood walking maps',
+    ],
+    imageUrl: '',
+    website: 'https://www.visitlisboa.com',
+    featured: false,
+    status: 'published',
+    createdBy: 'curated-preview',
+    isPreviewOnly: true,
+  },
+  {
+    id: 'singapore-tiong-bahru-kitchen',
+    name: 'Seng Poh Modern Peranakan',
+    category: 'restaurant',
+    city: 'Singapore',
+    neighborhood: 'Tiong Bahru',
+    address: '56 Seng Poh Road, Singapore 160056',
+    summary:
+      'Art-Deco shophouse kitchen reinterpreting heritage Straits-Chinese spice pastes with contemporary open-fire technique and local botanicals.',
+    description:
+      'Nestled along the curved Streamline Moderne blocks of Tiong Bahru, Seng Poh Modern Peranakan honors slow-pounded rempah traditions in a bright terrazzo dining room. Signature plates include charcoal-seared red snapper with torch ginger flower and house-fermented buah keluak sourdough served alongside specialty regional teas.',
+    priceTier: '$$',
+    rating: 4.8,
+    hours: 'Tue–Sun 12:00–14:30, 18:00–22:00',
+    highlights: [
+      'Historic 1930s Art-Deco estate setting',
+      'House-pounded heirloom spice pastes',
+      'Zero-proof botanical tea flight',
+      'Walkable to Tiong Bahru Market',
+    ],
+    imageUrl: '',
+    website: 'https://www.visitsingapore.com',
+    featured: false,
+    status: 'published',
+    createdBy: 'curated-preview',
+    isPreviewOnly: true,
+  },
+];
+
+export const CITY_COORDINATES: Record<string, { country: string; coords: string; tagline: string }> = {
+  Zurich: {
+    country: 'Switzerland',
+    coords: '47.3769° N, 8.5417° E',
+    tagline: 'Lakeside civic infrastructure, guild-house stays, and Alpine brasserie culture.',
+  },
+  Kyoto: {
+    country: 'Japan',
+    coords: '35.0116° N, 135.7681° E',
+    tagline: 'Timber joinery sanctuaries, quiet canal quarters, and micro-seasonal counter dining.',
+  },
+  Lisbon: {
+    country: 'Portugal',
+    coords: '38.7223° N, 9.1393° W',
+    tagline: 'Hillside tram corridors, glazed azulejo neighborhoods, and sunlit river terraces.',
+  },
+  Singapore: {
+    country: 'Singapore',
+    coords: '1.3521° N, 103.8198° E',
+    tagline: 'Bioclimatic glass conservatories, modernist shophouses, and heritage culinary districts.',
+  },
+};
