@@ -6,7 +6,7 @@ Welcome to **Vibe Coding**, my personal development initiative focused on buildi
 
 This repository is a collection of applications built to explore different programming languages, frameworks, architectures, databases, and software development approaches.
 
-My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, Banking Applications, Library Management Systems, Airline Reservation Systems, and AI-powered applications**, while continuously improving my software development skills.
+My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, Banking Applications, Library Management Systems, Airline Reservation Systems, City Guide Applications, and AI-powered applications**, while continuously improving my software development skills.
 
 I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate development. My workflow involves designing detailed prompts, reviewing AI-generated code, debugging, customizing features, and improving application functionality.
 
@@ -30,6 +30,9 @@ I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate deve
 - Build airline reservation and flight booking applications.
 - Explore interactive aircraft seat selection and real-time availability.
 - Understand digital boarding passes and passenger booking workflows.
+- Develop city discovery and travel guide applications.
+- Explore location directories, destination filtering, and saved travel itineraries.
+- Understand traveler reviews, user profiles, and administrative content management.
 - Improve prompt engineering, debugging, and problem-solving skills.
 - Practice AI-assisted development while maintaining code understanding.
 - Learn by building, experimenting, and continuously improving.
@@ -53,8 +56,9 @@ Here are the projects currently available in this repository.
 | 09 | [Meridian ATM Simulation System](./Meridian-ATM) | Interactive ATM and banking simulation featuring Google Sign-In, PIN authentication, withdrawals, deposits, digital receipts, transaction history, and administrative account management. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore | 🚧 |
 | 10 | [Athenaeum – Library Management System](./Athenaeum) | Full-stack library management platform featuring book cataloging, inventory management, member management, borrowing, returns, overdue fine tracking, and librarian administration. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore, Vite | 🚧 |
 | 11 | [Meridian Air – Airline Reservation System](./Meridian-Air) | Full-stack airline reservation platform featuring flight search, real-time aircraft seat selection, passenger bookings, digital boarding passes, PNR generation, and flight operations management. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore | 🚧 |
+| 12 | [Meridian Smart City Guide](./Meridian-Smart-City-Guide) | Full-stack city discovery platform featuring hotels, restaurants, tourist attractions, destination search, saved itineraries, traveler reviews, and admin management. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore, Vite | 🚧 |
 
-**🎯 Target: 18+ Projects | Currently: 11 Projects | Remaining: 7+**
+**🎯 Target: 18+ Projects | Currently: 12 Projects | Remaining: 6+**
 
 More projects will be added as I continue exploring new technologies and development concepts.
 
@@ -211,6 +215,28 @@ This repository is not restricted to a single technology stack. Each project is 
 - Firestore Security Rules
 - Atomic Database Operations
 
+### 🌆 City Guide & Travel Discovery
+
+- City and Destination Discovery
+- Hotel, Restaurant, and Attraction Directories
+- Keyword-Based Search
+- City and Neighborhood Filtering
+- Category and Price Tier Filtering
+- Detailed Destination Information
+- Featured Destination Listings
+- Google Sign-In Authentication
+- Traveler Profile Management
+- Saved Travel Itineraries
+- Private Travel Notes
+- Traveler Ratings and Reviews
+- Admin Management Console
+- Place Listing CRUD Operations
+- Published and Archived Listings
+- Role-Based Access Control
+- Firestore Security Rules
+- Private User Information Isolation
+- Client-Side and Database-Level Validation
+
 ### 🤖 AI & Modern Development
 
 - Google AI Studio (Gemini)
@@ -317,6 +343,16 @@ vibe-coding/
 │   ├── src/
 │   └── README.md
 │
+├── Meridian-Smart-City-Guide/
+│   ├── docs/
+│   │   └── screenshots/
+│   │       ├── city-guide-dashboard.png
+│   │       ├── explore-places.png
+│   │       ├── place-details.png
+│   │       └── admin-console.png
+│   ├── src/
+│   └── README.md
+│
 └── README.md
 ```
 
@@ -339,6 +375,7 @@ Each project has its own directory and README file containing its overview, feat
 | Attendance Systems | Role-Based Access, Attendance Tracking, Analytics |
 | Library Systems | Catalog Management, Book Circulation, Inventory, Fine Tracking |
 | Airline Systems | Flight Booking, Seat Selection, Passenger Reservations, Boarding Passes |
+| City Guide Applications | Destination Discovery, Saved Itineraries, Traveler Reviews, Admin Management |
 | Search Technologies | Apache Lucene, Inverted Indexing, BM25 |
 | AI Development | Google Gemini, Google GenAI SDK, Prompt Engineering |
 | Tools | Git, GitHub, VS Code, Eclipse, Postman, Docker |
