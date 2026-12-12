@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Quality Feedback — Meridian Supply</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="between" style="margin-bottom:16px;">
+        <div>
+            <h1 style="margin:0;">Received-Goods Quality Feedback</h1>
+            <p class="muted" style="margin:4px 0 0;">Review delivery inspections and record corrective resolutions.</p>
+        </div>
+        <div class="row">
+            <a th:href="@{/admin/feedback}" class="btn btn-secondary btn-sm">All</a>
+            <a th:href="@{/admin/feedback(resolved=false)}" class="btn btn-secondary btn-sm">Open</a>
+            <a th:href="@{/admin/feedback(resolved=true)}" class="btn btn-secondary btn-sm">Resolved</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+    <div class="card" th:if="${#lists.isEmpty(feedbackList)}">
+        <p class="muted" style="margin:0;">No buyer feedback reports match this filter.</p>
+    </div>
+
+    <div class="card" th:each="fb : ${feedbackList}">
+        <div class="between" style="margin-bottom:8px;">
+            <div>
+                <span class="mono" style="font-weight:700;" th:text="${fb.order.orderNumber}">ORD</span>
+                <span class="muted"> · </span>
+                <strong th:text="${fb.order.product.name}">Product</strong>
+                <span class="muted" th:text="${' · Buyer: ' + fb.buyer.displayName}">Buyer</span>
+            </div>
+            <div>
+                <span class="mono" style="font-weight:700;" th:text="${fb.rating + '/5 Stars'}">5/5</span>
+                <span class="muted"> · </span>
+                <span th:classappend="${fb.condition.name() == 'INTACT'} ? 'status-ok' : 'status-warn'"
+                      th:text="${fb.condition.label}">Intact</span>
+            </div>
+        </div>
+
+        <p style="margin:8px 0 14px;" th:text="${fb.comment}">Comment</p>
+
+        <form th:action="@{/admin/feedback/{id}/respond(id=${fb.id})}" method="post">
+            <div class="field">
+                <label th:for="${'resp-' + fb.id}">Admin Resolution Note</label>
+                <textarea th:id="${'resp-' + fb.id}" name="adminResponse" rows="2"
+                          placeholder="Record supplier follow-up or quality closure..."
+                          th:text="${fb.adminResponse}"></textarea>
+            </div>
+            <div class="between">
+                <label style="display:flex; align-items:center; gap:8px; margin:0; font-weight:500;">
+                    <input type="checkbox" name="resolved" value="true" th:checked="${fb.resolved}" style="width:auto;"/>
+                    Mark as Resolved
+                </label>
+                <button type="submit" class="btn btn-sm">Save Response</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

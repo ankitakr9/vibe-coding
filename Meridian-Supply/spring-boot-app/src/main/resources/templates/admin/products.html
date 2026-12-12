@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Inventory Management — Meridian Supply</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="between" style="margin-bottom:20px;">
+        <div>
+            <h1 style="margin:0;">Inventory Management</h1>
+            <p class="muted" style="margin:4px 0 0;">Create, edit, restock, and control visibility of warehouse SKUs.</p>
+        </div>
+        <a th:href="@{/admin/products/new}" class="btn">Add New Product</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+    <div class="card">
+        <p th:if="${#lists.isEmpty(products)}" class="muted">No products in inventory yet.</p>
+        <table th:if="${!#lists.isEmpty(products)}">
+            <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Product &amp; Category</th>
+                <th>Supplier / Bin</th>
+                <th>Unit Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${products}">
+                <td class="mono" th:text="${p.sku}">SKU</td>
+                <td>
+                    <div style="font-weight:600;" th:text="${p.name}">Name</div>
+                    <div class="muted" th:text="${p.category + (p.active ? '' : ' · Inactive')}">Category</div>
+                </td>
+                <td>
+                    <div th:text="${p.supplier}">Supplier</div>
+                    <div class="mono muted" th:text="${p.warehouseLocation}">Bin</div>
+                </td>
+                <td class="mono" th:text="${'$' + #numbers.formatDecimal(p.unitPrice, 1, 2)}">$0.00</td>
+                <td class="mono" th:text="${p.stockQuantity + ' (min ' + p.reorderLevel + ')'}">0</td>
+                <td th:classappend="${p.stockQuantity == 0} ? 'status-danger' : (${p.stockQuantity <= p.reorderLevel} ? 'status-warn' : 'status-ok')"
+                    th:text="${p.availabilityLabel}">In Stock</td>
+                <td>
+                    <div class="row">
+                        <form th:action="@{/admin/products/{id}/restock(id=${p.id})}" method="post" style="margin:0;">
+                            <input type="hidden" name="amount" value="10"/>
+                            <button type="submit" class="btn btn-secondary btn-sm">+10</button>
+                        </form>
+                        <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" class="btn btn-secondary btn-sm">Edit</a>
+                        <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post" style="margin:0;">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Supply",
+  "description": "Supply chain management system for real-time inventory availability, order procurement, fulfillment tracking, and received-goods quality feedback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,434 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator marker record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Administrator email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing PII isolated to owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified account email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full display name of the user."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "Display role mirrored from authoritative RBAC."
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Buyer department or facility name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "department", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Supply chain inventory catalog SKU with real-time stock levels and reorder thresholds.",
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Unique stock keeping unit code."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Product name."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Hydraulics",
+            "Motion & Drives",
+            "Automation",
+            "Sensors",
+            "Fasteners & Hardware",
+            "Safety & PPE"
+          ],
+          "description": "Inventory category."
+        },
+        "supplier": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Primary supplier or manufacturer."
+        },
+        "warehouseLocation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Warehouse aisle or bin designation."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Technical specifications and handling summary."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit price in USD."
+        },
+        "stockQuantity": {
+          "type": "integer",
+          "description": "Current available inventory quantity."
+        },
+        "reorderLevel": {
+          "type": "integer",
+          "description": "Low-stock alert threshold."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Relative asset path for product image."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the product is active and available for buyer ordering."
+        },
+        "lastOrderId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Document ID of the most recent order transaction affecting stock, or empty string."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created this product."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": [
+        "sku",
+        "name",
+        "category",
+        "supplier",
+        "warehouseLocation",
+        "description",
+        "unitPrice",
+        "stockQuantity",
+        "reorderLevel",
+        "imageUrl",
+        "active",
+        "lastOrderId",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Procurement order linking a buyer to a catalog product with lifecycle fulfillment tracking.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^ORD-[A-Z0-9\\-]+$",
+          "description": "Human-readable order reference number."
+        },
+        "buyerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the buyer."
+        },
+        "buyerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Name of the buyer."
+        },
+        "buyerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified email of the buyer."
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID of the ordered product."
+        },
+        "productSku": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Snapshot SKU of the ordered product."
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Snapshot name of the ordered product."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Number of units ordered."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Verified unit price at time of order."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Calculated order total."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300,
+          "description": "Destination warehouse or plant shipping address."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional receiving or dock instructions."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "Shipped", "Delivered", "Cancelled"],
+          "description": "Current fulfillment lifecycle state."
+        },
+        "trackingCode": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Carrier tracking reference assigned upon shipment."
+        },
+        "feedbackSubmitted": {
+          "type": "boolean",
+          "description": "Indicates whether received-goods feedback has been submitted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": [
+        "orderNumber",
+        "buyerId",
+        "buyerName",
+        "buyerEmail",
+        "productId",
+        "productSku",
+        "productName",
+        "quantity",
+        "unitPrice",
+        "totalAmount",
+        "shippingAddress",
+        "notes",
+        "status",
+        "trackingCode",
+        "feedbackSubmitted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Received-goods quality inspection and delivery feedback tied 1:1 to a delivered order.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Order document ID matching the feedback document ID."
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "description": "Reference order number."
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Product document ID."
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Product name snapshot."
+        },
+        "buyerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the buyer submitting feedback."
+        },
+        "buyerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Buyer display name."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Quality rating from 1 to 5."
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["Intact", "Minor Packaging Wear", "Damaged", "Short Shipment"],
+          "description": "Physical condition of received goods."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 800,
+          "description": "Inspection notes and receiving remarks."
+        },
+        "adminResponse": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Admin follow-up resolution note."
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "Whether the feedback item has been reviewed and closed by admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": [
+        "orderId",
+        "orderNumber",
+        "productId",
+        "productName",
+        "buyerId",
+        "buyerName",
+        "rating",
+        "condition",
+        "comment",
+        "adminResponse",
+        "resolved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SeedState": {
+      "title": "SeedState",
+      "description": "One-time sentinel record tracking whether sample inventory catalog was initialized.",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean",
+          "description": "True once sample catalog has been seeded."
+        },
+        "seededBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who triggered catalog seeding."
+        },
+        "seededAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of catalog seeding."
+        }
+      },
+      "required": ["seeded", "seededBy", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authoritative admin UID marker collection."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated to the owner and admins."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Supply chain inventory catalog."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Buyer procurement orders and fulfillment states."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "Received-goods quality feedback keyed 1:1 by order ID."
+    },
+    "/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/SeedState" },
+      "description": "Administrative metadata such as one-time sample catalog sentinel."
+    }
+  }
+}

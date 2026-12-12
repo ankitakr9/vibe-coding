@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Overview — Meridian Supply</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="between" style="margin-bottom:20px;">
+        <div>
+            <h1 style="margin:0;">Supply Chain Operations Overview</h1>
+            <p class="muted" style="margin:4px 0 0;">Monitor warehouse stock alerts, pending orders, and received-goods feedback.</p>
+        </div>
+        <a th:href="@{/admin/products/new}" class="btn">Add Product</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+    <div class="grid-4">
+        <div class="card">
+            <div class="kpi-label">Total Catalog SKUs</div>
+            <div class="kpi-value mono" th:text="${totalProducts}">0</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">Low / Out-of-Stock Alerts</div>
+            <div class="kpi-value mono status-warn" th:text="${#lists.size(lowStockProducts)}">0</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">Pending Orders</div>
+            <div class="kpi-value mono" th:text="${pendingCount}">0</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">Open Feedback Reports</div>
+            <div class="kpi-value mono" th:text="${openFeedbackCount}">0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="between" style="margin-bottom:12px;">
+            <h2 style="margin:0; font-size:17px;">Pending Orders Queue</h2>
+            <a th:href="@{/admin/orders}" class="btn btn-secondary btn-sm">View All Orders</a>
+        </div>
+        <p th:if="${#lists.isEmpty(pendingOrders)}" class="muted">No pending orders require approval.</p>
+        <table th:if="${!#lists.isEmpty(pendingOrders)}">
+            <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Buyer</th>
+                <th>Product</th>
+                <th>Qty / Total</th>
+                <th>Quick Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ord : ${pendingOrders}">
+                <td class="mono" th:text="${ord.orderNumber}">ORD-000000</td>
+                <td th:text="${ord.buyer.displayName}">Buyer</td>
+                <td th:text="${ord.product.name}">Product</td>
+                <td class="mono" th:text="${ord.quantity + ' units · $' + #numbers.formatDecimal(ord.totalAmount, 1, 2)}">$0.00</td>
+                <td>
+                    <form th:action="@{/admin/orders/{id}/status(id=${ord.id})}" method="post" style="margin:0;">
+                        <input type="hidden" name="status" value="APPROVED"/>
+                        <button type="submit" class="btn btn-sm">Approve</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <div class="between" style="margin-bottom:12px;">
+            <h2 style="margin:0; font-size:17px;">Low-Stock Reorder Alerts</h2>
+            <a th:href="@{/admin/products}" class="btn btn-secondary btn-sm">Manage Inventory</a>
+        </div>
+        <p th:if="${#lists.isEmpty(lowStockProducts)}" class="muted">All products are above reorder thresholds.</p>
+        <table th:if="${!#lists.isEmpty(lowStockProducts)}">
+            <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Stock / Reorder</th>
+                <th>Status</th>
+                <th>Quick Restock</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${lowStockProducts}">
+                <td class="mono" th:text="${p.sku}">SKU</td>
+                <td th:text="${p.name}">Product</td>
+                <td class="mono" th:text="${p.stockQuantity + ' / min ' + p.reorderLevel}">0 / 10</td>
+                <td th:classappend="${p.stockQuantity == 0} ? 'status-danger' : 'status-warn'" th:text="${p.availabilityLabel}">Low Stock</td>
+                <td>
+                    <form th:action="@{/admin/products/{id}/restock(id=${p.id})}" method="post" style="margin:0;">
+                        <input type="hidden" name="amount" value="25"/>
+                        <button type="submit" class="btn btn-secondary btn-sm">Restock +25</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

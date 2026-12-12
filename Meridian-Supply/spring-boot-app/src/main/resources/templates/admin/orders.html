@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Order Fulfillment — Meridian Supply</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="between" style="margin-bottom:16px;">
+        <div>
+            <h1 style="margin:0;">Order Fulfillment Console</h1>
+            <p class="muted" style="margin:4px 0 0;">Approve requisitions, assign tracking codes, and confirm deliveries.</p>
+        </div>
+        <div class="row">
+            <a th:href="@{/admin/orders}" class="btn btn-secondary btn-sm">All</a>
+            <a th:each="st : ${statuses}" th:href="@{/admin/orders(status=${st})}" class="btn btn-secondary btn-sm" th:text="${st}">Status</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+    <div class="card">
+        <p th:if="${#lists.isEmpty(orders)}" class="muted">No orders found for the selected filter.</p>
+        <table th:if="${!#lists.isEmpty(orders)}">
+            <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Buyer &amp; Destination</th>
+                <th>Item &amp; Qty</th>
+                <th>Total</th>
+                <th>Update Status &amp; Tracking</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ord : ${orders}">
+                <td>
+                    <div class="mono" style="font-weight:600;" th:text="${ord.orderNumber}">ORD</div>
+                    <div class="muted" th:text="${ord.status}">PENDING</div>
+                </td>
+                <td>
+                    <div th:text="${ord.buyer.displayName}">Buyer</div>
+                    <div class="muted" th:text="${ord.shippingAddress}">Address</div>
+                </td>
+                <td>
+                    <div th:text="${ord.product.name}">Product</div>
+                    <div class="mono muted" th:text="${ord.product.sku + ' · Qty ' + ord.quantity}">SKU</div>
+                </td>
+                <td class="mono" th:text="${'$' + #numbers.formatDecimal(ord.totalAmount, 1, 2)}">$0.00</td>
+                <td>
+                    <form th:action="@{/admin/orders/{id}/status(id=${ord.id})}" method="post" class="row" style="margin:0;">
+                        <select name="status" style="width:140px;">
+                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}" th:selected="${st == ord.status}"></option>
+                        </select>
+                        <input name="trackingCode" type="text" placeholder="Tracking #" th:value="${ord.trackingCode}" style="width:150px;"/>
+                        <button type="submit" class="btn btn-sm">Update</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

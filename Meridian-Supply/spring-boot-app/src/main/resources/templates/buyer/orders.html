@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Orders — Meridian Supply</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="between" style="margin-bottom:16px;">
+        <div>
+            <h1 style="margin:0;">My Orders &amp; Delivery Tracking</h1>
+            <p class="muted" style="margin:4px 0 0;">Monitor fulfillment status, carrier tracking codes, and submit delivery feedback.</p>
+        </div>
+        <a th:href="@{/buyer/catalog}" class="btn">New Order</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+    <div class="card" th:if="${#lists.isEmpty(orders)}">
+        <p class="muted" style="margin:0;">You have not placed any orders yet. Visit the catalog to check product availability.</p>
+    </div>
+
+    <div class="card" th:each="ord : ${orders}">
+        <div class="between" style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
+            <div>
+                <span class="mono" style="font-weight:700;" th:text="${ord.orderNumber}">ORD</span>
+                <span class="muted"> · </span>
+                <strong th:text="${ord.product.name}">Product</strong>
+                <span class="mono muted" th:text="${' (' + ord.product.sku + ')'}">SKU</span>
+            </div>
+            <div>
+                <span class="mono" style="font-weight:700;" th:text="${ord.quantity + ' units · $' + #numbers.formatDecimal(ord.totalAmount, 1, 2)}">$0.00</span>
+                <span class="muted"> · </span>
+                <strong th:text="${ord.status}">PENDING</strong>
+            </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <div>
+                <div class="muted">Shipping Destination</div>
+                <div th:text="${ord.shippingAddress}">Address</div>
+            </div>
+            <div>
+                <div class="muted">Carrier Tracking</div>
+                <div class="mono" th:text="${#strings.isEmpty(ord.trackingCode) ? 'Assigned upon shipment' : ord.trackingCode}">Tracking</div>
+            </div>
+        </div>
+
+        <div th:if="${ord.feedback != null}" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:10px;">
+            <div style="font-size:13px; font-weight:600;">
+                Submitted Inspection · <span class="mono" th:text="${ord.feedback.rating + '/5 Stars'}">5/5</span> ·
+                <span th:text="${ord.feedback.condition.label}">Intact</span>
+            </div>
+            <p style="margin:6px 0 0; font-size:14px;" th:text="${ord.feedback.comment}">Notes</p>
+            <div th:if="${!#strings.isEmpty(ord.feedback.adminResponse)}" style="margin-top:8px; font-size:13px;" class="muted">
+                <strong>Admin Response:</strong> <span th:text="${ord.feedback.adminResponse}">Response</span>
+            </div>
+        </div>
+
+        <div class="row" style="justify-content:flex-end;">
+            <form th:if="${ord.status.name() == 'PENDING'}"
+                  th:action="@{/buyer/orders/{id}/cancel(id=${ord.id})}"
+                  method="post" style="margin:0;">
+                <button type="submit" class="btn btn-danger btn-sm">Cancel Order</button>
+            </form>
+            <a th:if="${ord.status.name() == 'DELIVERED' and ord.feedback == null}"
+               th:href="@{/buyer/orders/{id}/feedback(id=${ord.id})}"
+               class="btn btn-sm">Submit Received-Goods Feedback</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

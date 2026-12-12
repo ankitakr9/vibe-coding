@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="navbar" class="topbar">
+    <a th:href="@{/}" class="brand">Meridian Supply</a>
+    <nav class="nav-links" sec:authorize="isAuthenticated()">
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Admin Overview</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/products}">Inventory</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/orders}">Fulfillment</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/feedback}">Quality Feedback</a>
+        <a th:href="@{/buyer/catalog}">Product Catalog</a>
+        <a th:href="@{/buyer/orders}">My Orders</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-secondary btn-sm">Sign Out</button>
+        </form>
+    </nav>
+</header>
+
+<div th:fragment="flashMessages">
+    <div th:if="${successMessage}" class="alert alert-ok" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-err" th:text="${errorMessage}"></div>
+</div>
+</body>
+</html>

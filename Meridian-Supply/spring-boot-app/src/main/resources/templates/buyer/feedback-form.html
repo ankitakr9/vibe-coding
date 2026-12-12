@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Submit Feedback — Meridian Supply</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container" style="max-width:640px;">
+    <div class="card">
+        <div class="between" style="margin-bottom:14px;">
+            <h1 style="margin:0;">Received-Goods Inspection Feedback</h1>
+            <a th:href="@{/buyer/orders}" class="btn btn-secondary btn-sm">Back to Orders</a>
+        </div>
+        <p class="muted">
+            Order <strong class="mono" th:text="${order.orderNumber}">ORD</strong> ·
+            <span th:text="${order.product.name}">Product</span>
+        </p>
+
+        <form th:action="@{/buyer/orders/{id}/feedback(id=${order.id})}" method="post">
+            <div class="field">
+                <label for="rating">Quality &amp; Delivery Rating (1–5)</label>
+                <select id="rating" name="rating" required>
+                    <option value="5">5 — Excellent</option>
+                    <option value="4">4 — Good</option>
+                    <option value="3">3 — Acceptable</option>
+                    <option value="2">2 — Substandard</option>
+                    <option value="1">1 — Rejected / Poor</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="condition">Physical Condition Upon Arrival</label>
+                <select id="condition" name="condition" required>
+                    <option th:each="c : ${conditions}" th:value="${c}" th:text="${c.label}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="comment">Inspection Notes</label>
+                <textarea id="comment" name="comment" rows="4" minlength="3" maxlength="800" required
+                          placeholder="Verify quantity count, seal integrity, and specification compliance..."></textarea>
+            </div>
+            <button type="submit" class="btn">Submit Feedback</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

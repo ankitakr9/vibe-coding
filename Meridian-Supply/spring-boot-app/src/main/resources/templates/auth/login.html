@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sign In — Meridian Supply</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container auth-box">
+    <div class="card">
+        <h1 style="margin-top:0;">Sign In</h1>
+        <p class="muted">Access Meridian Supply inventory, procurement, and fulfillment workflows.</p>
+
+        <div th:if="${param.error}" class="alert alert-err">Invalid email or password.</div>
+        <div th:if="${param.logout}" class="alert alert-ok">You have been signed out.</div>
+        <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="email">Email Address</label>
+                <input id="email" name="email" type="email" required autofocus placeholder="admin@meridian.local"/>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required/>
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Sign In</button>
+        </form>
+
+        <p class="muted" style="margin-top:16px; text-align:center;">
+            Need a buyer account? <a th:href="@{/register}">Register here</a>
+        </p>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Product Catalog — Meridian Supply</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="between" style="margin-bottom:16px;">
+        <div>
+            <h1 style="margin:0;">Product Catalog &amp; Live Availability</h1>
+            <p class="muted" style="margin:4px 0 0;">Check warehouse stock counts and submit purchase orders directly.</p>
+        </div>
+        <a th:href="@{/buyer/orders}" class="btn btn-secondary">Track My Orders</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+    <form th:action="@{/buyer/catalog}" method="get" class="card row">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search SKU, product name, or supplier..." style="flex:2; min-width:220px;"/>
+        <select name="category" style="flex:1; min-width:180px;">
+            <option value="All" th:selected="${selectedCategory == 'All'}">All Categories</option>
+            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}" th:selected="${selectedCategory == cat}"></option>
+        </select>
+        <button type="submit" class="btn">Filter</button>
+    </form>
+
+    <div class="card" th:if="${#lists.isEmpty(products)}">
+        <p class="muted" style="margin:0;">No active products match your search criteria.</p>
+    </div>
+
+    <div class="grid-3">
+        <article class="card" th:each="p : ${products}">
+            <div class="mono muted" th:text="${p.sku + ' · ' + p.category}">SKU</div>
+            <h2 style="margin:6px 0 8px; font-size:17px;" th:text="${p.name}">Product Name</h2>
+            <p class="muted" style="margin:0 0 12px;" th:text="${p.description}">Description</p>
+
+            <div class="between" style="margin-bottom:14px; padding-top:10px; border-top:1px solid #e2e8f0;">
+                <div>
+                    <div class="muted">Unit Price</div>
+                    <div class="mono" style="font-size:18px; font-weight:700;" th:text="${'$' + #numbers.formatDecimal(p.unitPrice, 1, 2)}">$0.00</div>
+                </div>
+                <div style="text-align:right;">
+                    <div th:classappend="${p.stockQuantity == 0} ? 'status-danger' : (${p.stockQuantity <= p.reorderLevel} ? 'status-warn' : 'status-ok')"
+                         th:text="${p.availabilityLabel}">In Stock</div>
+                    <div class="mono muted" th:text="${p.stockQuantity + ' units · ' + p.warehouseLocation}">0 units</div>
+                </div>
+            </div>
+
+            <form th:if="${p.stockQuantity > 0}" th:action="@{/buyer/orders/place}" method="post">
+                <input type="hidden" name="productId" th:value="${p.id}"/>
+                <div class="field">
+                    <label th:for="${'qty-' + p.id}">Order Quantity</label>
+                    <input th:id="${'qty-' + p.id}" type="number" name="quantity" min="1" th:max="${p.stockQuantity}" value="1" required/>
+                </div>
+                <div class="field">
+                    <label th:for="${'addr-' + p.id}">Shipping Destination</label>
+                    <input th:id="${'addr-' + p.id}" type="text" name="shippingAddress" minlength="5" required placeholder="Plant 2 Receiving Dock"/>
+                </div>
+                <div class="field">
+                    <label th:for="${'notes-' + p.id}">Notes (Optional)</label>
+                    <input th:id="${'notes-' + p.id}" type="text" name="notes" placeholder="PO reference or dock hours"/>
+                </div>
+                <button type="submit" class="btn" style="width:100%;">Place Order</button>
+            </form>
+
+            <button th:if="${p.stockQuantity == 0}" type="button" class="btn btn-secondary" disabled style="width:100%; opacity:0.6; cursor:not-allowed;">
+                Out of Stock
+            </button>
+        </article>
+    </div>
+</main>
+</body>
+</html>
