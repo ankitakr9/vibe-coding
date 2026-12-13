@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Cab — VeloCab</title>
+  <link rel="stylesheet" th:href="@{/css/velocab.css}" />
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('book')}"></div>
+
+<main class="container">
+  <div class="grid-2">
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px;">
+        <div>
+          <h1 style="margin:0; font-size:1.5rem;">Book a cab</h1>
+          <p style="margin:4px 0 0; color:#64748b; font-size:0.875rem;">
+            Enter pickup and drop-off locations to estimate travel time and cost.
+          </p>
+        </div>
+        <span class="mono" style="font-size:0.8rem; color:#64748b;"
+              th:text="${availableDriverCount} + ' cabs available'"></span>
+      </div>
+
+      <form th:action="@{/book}" th:object="${bookingRequest}" method="post" id="booking-form">
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label for="pickupAddress">Pickup address</label>
+            <button type="button" id="gps-btn" class="btn btn-secondary btn-sm" style="margin-bottom:6px;">
+              Use current GPS
+            </button>
+          </div>
+          <input id="pickupAddress" th:field="*{pickupAddress}" required placeholder="e.g. Market Street Station" />
+          <small style="color:#b91c1c;" th:if="${#fields.hasErrors('pickupAddress')}" th:errors="*{pickupAddress}"></small>
+        </div>
+
+        <div class="form-row form-group">
+          <div>
+            <label for="pickupLat">Pickup latitude</label>
+            <input id="pickupLat" type="number" step="0.0001" th:field="*{pickupLat}" required />
+          </div>
+          <div>
+            <label for="pickupLng">Pickup longitude</label>
+            <input id="pickupLng" type="number" step="0.0001" th:field="*{pickupLng}" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="dropoffAddress">Drop-off address</label>
+          <input id="dropoffAddress" th:field="*{dropoffAddress}" required placeholder="e.g. Ferry Building Terminal" />
+          <small style="color:#b91c1c;" th:if="${#fields.hasErrors('dropoffAddress')}" th:errors="*{dropoffAddress}"></small>
+        </div>
+
+        <div class="form-row form-group">
+          <div>
+            <label for="dropoffLat">Drop-off latitude</label>
+            <input id="dropoffLat" type="number" step="0.0001" th:field="*{dropoffLat}" required />
+          </div>
+          <div>
+            <label for="dropoffLng">Drop-off longitude</label>
+            <input id="dropoffLng" type="number" step="0.0001" th:field="*{dropoffLng}" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="vehicleClass">Vehicle class</label>
+          <select id="vehicleClass" th:field="*{vehicleClass}">
+            <option th:each="vc : ${vehicleClasses}"
+                    th:value="${vc}"
+                    th:text="${vc.displayName + ' — ' + vc.seats + ' seats (from $' + vc.minimumFare + ')'}"></option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Pickup instructions (optional)</label>
+          <input id="notes" th:field="*{notes}" maxlength="200" placeholder="Gate code, terminal door, or luggage note" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Confirm cab booking</button>
+      </form>
+    </section>
+
+    <aside class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <h2 style="margin:0 0 8px; font-size:1.15rem;">Live route &amp; fare estimate</h2>
+        <p style="margin:0 0 20px; color:#64748b; font-size:0.85rem;">
+          Calculated on the Spring Boot server using Haversine road-adjusted coordinates.
+        </p>
+
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:16px 0; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0;">
+          <div>
+            <div style="font-size:0.75rem; color:#64748b;">Distance</div>
+            <div id="est-distance" class="mono" style="font-size:1.2rem; font-weight:700;">—</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem; color:#64748b;">Travel time</div>
+            <div id="est-duration" class="mono" style="font-size:1.2rem; font-weight:700;">—</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem; color:#64748b;">Estimated fare</div>
+            <div id="est-fare" class="mono" style="font-size:1.2rem; font-weight:700;">—</div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;">
+          <div style="font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:10px;">
+            Fare comparison by cab class
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Seats</th>
+                <th style="text-align:right;">Estimated Fare</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="vc : ${vehicleClasses}">
+                <td>
+                  <strong th:text="${vc.displayName}"></strong>
+                  <div style="font-size:0.75rem; color:#64748b;" th:text="${vc.description}"></div>
+                </td>
+                <td class="mono" th:text="${vc.seats}"></td>
+                <td class="mono" style="text-align:right; font-weight:600;" th:attr="data-fare-class=${vc.name()}">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top:24px; padding-top:14px; border-top:1px solid #e2e8f0; font-size:0.78rem; color:#64748b;">
+        Tip: Update the pickup or drop-off coordinates to recalculate distance, travel time, and fares automatically.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+  (function () {
+    const pickupLat = document.getElementById('pickupLat');
+    const pickupLng = document.getElementById('pickupLng');
+    const dropoffLat = document.getElementById('dropoffLat');
+    const dropoffLng = document.getElementById('dropoffLng');
+    const vehicleClass = document.getElementById('vehicleClass');
+    const gpsBtn = document.getElementById('gps-btn');
+
+    async function refreshEstimate() {
+      const pLat = parseFloat(pickupLat.value);
+      const pLng = parseFloat(pickupLng.value);
+      const dLat = parseFloat(dropoffLat.value);
+      const dLng = parseFloat(dropoffLng.value);
+      if ([pLat, pLng, dLat, dLng].some(Number.isNaN)) return;
+
+      const params = new URLSearchParams({
+        pickupLat: pLat,
+        pickupLng: pLng,
+        dropoffLat: dLat,
+        dropoffLng: dLng,
+        vehicleClass: vehicleClass.value
+      });
+
+      try {
+        const res = await fetch('/api/estimate?' + params.toString());
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById('est-distance').textContent = Number(data.distanceKm).toFixed(1) + ' km';
+        document.getElementById('est-duration').textContent = data.durationMin + ' min';
+        document.getElementById('est-fare').textContent = '$' + Number(data.totalFare).toFixed(2);
+        if (data.faresByClass) {
+          Object.entries(data.faresByClass).forEach(([key, val]) => {
+            const cell = document.querySelector('[data-fare-class="' + key + '"]');
+            if (cell) cell.textContent = '$' + Number(val).toFixed(2);
+          });
+        }
+      } catch (e) {
+        console.error('Estimate error', e);
+      }
+    }
+
+    [pickupLat, pickupLng, dropoffLat, dropoffLng, vehicleClass].forEach((el) => {
+      el.addEventListener('change', refreshEstimate);
+      el.addEventListener('input', refreshEstimate);
+    });
+
+    gpsBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        pickupLat.value = pos.coords.latitude.toFixed(4);
+        pickupLng.value = pos.coords.longitude.toFixed(4);
+        document.getElementById('pickupAddress').value =
+          'Current GPS (' + pickupLat.value + ', ' + pickupLng.value + ')';
+        refreshEstimate();
+      });
+    });
+
+    refreshEstimate();
+  })();
+</script>
+</body>
+</html>
