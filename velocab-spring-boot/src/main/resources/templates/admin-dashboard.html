@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dispatch Console — VeloCab</title>
+  <link rel="stylesheet" th:href="@{/css/velocab.css}" />
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('admin')}"></div>
+
+<main class="container">
+  <h1 style="margin:0 0 4px; font-size:1.5rem;">Admin dispatch console</h1>
+  <p style="margin:0 0 20px; color:#64748b; font-size:0.875rem;">
+    Manage MySQL fleet drivers, assign cabs to rider bookings, and advance live trip status.
+  </p>
+
+  <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+  <div class="kpi-grid">
+    <div class="card">
+      <div style="font-size:0.78rem; color:#64748b;">Active bookings</div>
+      <div class="mono" style="font-size:1.5rem; font-weight:700;" th:text="${activeBookingsCount}">0</div>
+    </div>
+    <div class="card">
+      <div style="font-size:0.78rem; color:#64748b;">Available drivers</div>
+      <div class="mono status-green" style="font-size:1.5rem; font-weight:700;" th:text="${availableDriversCount}">0</div>
+    </div>
+    <div class="card">
+      <div style="font-size:0.78rem; color:#64748b;">Completed trips</div>
+      <div class="mono" style="font-size:1.5rem; font-weight:700;" th:text="${completedBookingsCount}">0</div>
+    </div>
+    <div class="card">
+      <div style="font-size:0.78rem; color:#64748b;">Completed revenue</div>
+      <div class="mono" style="font-size:1.5rem; font-weight:700;"
+           th:text="'$' + ${#numbers.formatDecimal(totalRevenue, 1, 2)}">$0.00</div>
+    </div>
+  </div>
+
+  <!-- Bookings Dispatch Queue -->
+  <section class="card" style="margin-bottom:24px; padding:0; overflow-x:auto;">
+    <div style="padding:18px 20px; border-bottom:1px solid #e2e8f0;">
+      <h2 style="margin:0; font-size:1.05rem;">Booking dispatch queue</h2>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID &amp; Rider</th>
+          <th>Route</th>
+          <th>Class / Fare</th>
+          <th>Status</th>
+          <th>Assign Driver</th>
+          <th style="text-align:right;">Lifecycle Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:if="${#lists.isEmpty(bookings)}">
+          <td colspan="6" style="text-align:center; color:#64748b; padding:28px;">No bookings found yet.</td>
+        </tr>
+        <tr th:each="b : ${bookings}">
+          <td>
+            <div class="mono" style="font-weight:600;" th:text="'#' + ${b.id}"></div>
+            <div style="font-size:0.8rem; color:#475569;" th:text="${b.rider.fullName}"></div>
+          </td>
+          <td>
+            <div th:text="${b.pickupAddress}"></div>
+            <div style="font-size:0.78rem; color:#64748b;" th:text="'To: ' + ${b.dropoffAddress}"></div>
+          </td>
+          <td class="mono">
+            <div style="font-weight:600;" th:text="'$' + ${#numbers.formatDecimal(b.estimatedFare, 1, 2)}"></div>
+            <div style="font-size:0.78rem; color:#64748b;" th:text="${b.vehicleClass.displayName + ' · ' + b.distanceKm + ' km'}"></div>
+          </td>
+          <td>
+            <span th:text="${b.status.label}"
+                  th:classappend="${b.status.name() == 'COMPLETED' or b.status.name() == 'IN_PROGRESS'} ? 'status-green' : (${b.status.name() == 'CANCELLED'} ? 'status-crimson' : 'status-amber')"></span>
+          </td>
+          <td>
+            <form th:if="${b.status.name() == 'REQUESTED'}"
+                  th:action="@{/admin/bookings/{id}/assign(id=${b.id})}"
+                  method="post"
+                  style="display:flex; gap:6px; align-items:center;">
+              <select name="driverId" required style="padding:6px 8px; font-size:0.8rem;">
+                <option value="">Choose driver…</option>
+                <option th:each="d : ${availableDrivers}"
+                        th:value="${d.id}"
+                        th:text="${d.fullName + ' (' + d.vehicleClass.displayName + ')'}"></option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Assign</button>
+            </form>
+            <span th:unless="${b.status.name() == 'REQUESTED'}"
+                  th:text="${b.driver != null ? b.driver.fullName + ' · ' + b.driver.plateNumber : '—'}"></span>
+          </td>
+          <td style="text-align:right; white-space:nowrap;">
+            <form th:if="${b.status.name() == 'DRIVER_ASSIGNED'}"
+                  th:action="@{/admin/bookings/{id}/status(id=${b.id})}" method="post" style="display:inline;">
+              <input type="hidden" name="status" value="ARRIVING" />
+              <button type="submit" class="btn btn-secondary btn-sm">Mark arriving</button>
+            </form>
+            <form th:if="${b.status.name() == 'ARRIVING'}"
+                  th:action="@{/admin/bookings/{id}/status(id=${b.id})}" method="post" style="display:inline;">
+              <input type="hidden" name="status" value="IN_PROGRESS" />
+              <button type="submit" class="btn btn-primary btn-sm">Start trip</button>
+            </form>
+            <form th:if="${b.status.name() == 'IN_PROGRESS'}"
+                  th:action="@{/admin/bookings/{id}/status(id=${b.id})}" method="post" style="display:inline;">
+              <input type="hidden" name="status" value="COMPLETED" />
+              <button type="submit" class="btn btn-primary btn-sm">Complete</button>
+            </form>
+            <form th:if="${!b.status.terminal}"
+                  th:action="@{/admin/bookings/{id}/status(id=${b.id})}" method="post" style="display:inline;">
+              <input type="hidden" name="status" value="CANCELLED" />
+              <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Fleet & Drivers Directory + Add Driver Form -->
+  <div class="grid-2">
+    <section class="card" style="padding:0; overflow-x:auto;">
+      <div style="padding:18px 20px; border-bottom:1px solid #e2e8f0;">
+        <h2 style="margin:0; font-size:1.05rem;">Fleet &amp; drivers</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Driver</th>
+            <th>Vehicle &amp; Plate</th>
+            <th>Status</th>
+            <th style="text-align:right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="d : ${drivers}">
+            <td>
+              <strong th:text="${d.fullName}"></strong>
+              <div style="font-size:0.78rem; color:#64748b;" th:text="${d.phone + ' · ' + d.totalTrips + ' trips'}"></div>
+            </td>
+            <td>
+              <div th:text="${d.vehicleModel}"></div>
+              <div class="mono" style="font-size:0.78rem; color:#475569;" th:text="${d.plateNumber + ' · ' + d.vehicleClass.displayName}"></div>
+            </td>
+            <td>
+              <form th:action="@{/admin/drivers/{id}/status(id=${d.id})}" method="post" style="display:flex; gap:6px;">
+                <select name="status" onchange="this.form.submit()" style="padding:5px 8px; font-size:0.78rem;">
+                  <option th:each="st : ${driverStatuses}"
+                          th:value="${st}"
+                          th:selected="${st == d.status}"
+                          th:text="${st.label}"></option>
+                </select>
+              </form>
+            </td>
+            <td style="text-align:right;">
+              <form th:action="@{/admin/drivers/{id}/delete(id=${d.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 14px; font-size:1.05rem;">Add new driver</h2>
+      <form th:action="@{/admin/drivers}" th:object="${driverRequest}" method="post">
+        <div class="form-group">
+          <label for="d-name">Full name</label>
+          <input id="d-name" th:field="*{fullName}" required placeholder="e.g. Elena Rossi" />
+          <small style="color:#b91c1c;" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+        </div>
+        <div class="form-row form-group">
+          <div>
+            <label for="d-phone">Phone</label>
+            <input id="d-phone" th:field="*{phone}" required placeholder="+1-555-0290" />
+          </div>
+          <div>
+            <label for="d-class">Vehicle class</label>
+            <select id="d-class" th:field="*{vehicleClass}">
+              <option th:each="vc : ${vehicleClasses}" th:value="${vc}" th:text="${vc.displayName}"></option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row form-group">
+          <div>
+            <label for="d-model">Vehicle model</label>
+            <input id="d-model" th:field="*{vehicleModel}" required placeholder="Volvo S60" />
+          </div>
+          <div>
+            <label for="d-plate">License plate</label>
+            <input id="d-plate" th:field="*{plateNumber}" required placeholder="8VLC 901" />
+            <small style="color:#b91c1c;" th:if="${#fields.hasErrors('plateNumber')}" th:errors="*{plateNumber}"></small>
+          </div>
+        </div>
+        <div class="form-row form-group">
+          <div>
+            <label for="d-lat">Current latitude</label>
+            <input id="d-lat" type="number" step="0.0001" th:field="*{currentLat}" required />
+          </div>
+          <div>
+            <label for="d-lng">Current longitude</label>
+            <input id="d-lng" type="number" step="0.0001" th:field="*{currentLng}" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Add driver to fleet</button>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>
