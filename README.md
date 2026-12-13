@@ -6,7 +6,7 @@ Welcome to **Vibe Coding**, my personal development initiative focused on buildi
 
 This repository is a collection of applications built to explore different programming languages, frameworks, architectures, databases, and software development approaches.
 
-My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, Banking Applications, Library Management Systems, Airline Reservation Systems, Supply Chain Management, City Guide Applications, and AI-powered applications**, while continuously improving my software development skills.
+My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, Banking Applications, Library Management Systems, Airline Reservation Systems, Supply Chain Management, City Guide Applications, Cab Booking and Fleet Dispatch Systems, and AI-powered applications**, while continuously improving my software development skills.
 
 I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate development. My workflow involves designing detailed prompts, reviewing AI-generated code, debugging, customizing features, and improving application functionality.
 
@@ -36,6 +36,8 @@ I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate deve
 - Build supply chain and procurement management applications.
 - Explore inventory management, stock reservation, and order fulfillment workflows.
 - Understand transactional database operations and concurrency control.
+- Build location-based cab booking and fleet dispatch applications.
+- Explore fare estimation, driver assignment, and trip lifecycle management.
 - Improve prompt engineering, debugging, and problem-solving skills.
 - Practice AI-assisted development while maintaining code understanding.
 - Learn by building, experimenting, and continuously improving.
@@ -46,23 +48,24 @@ I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate deve
 
 Here are the projects currently available in this repository.
 
-| #   | Project                                                               | Description                                                                                                                                                                                                                         | Technologies                                                                                                                | Status |
-| --- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 01  | [Veritas FraudGuard](./veritas-fraudguard)                            | AI-powered fraud detection and monitoring platform.                                                                                                                                                                                 | React, TypeScript, Node.js, Gemini API                                                                                      | 🚧     |
-| 02  | [Tic-Tac-Toe](./tic-tac-toe)                                          | Interactive Tic-Tac-Toe game with an engaging user interface.                                                                                                                                                                       | To be updated                                                                                                               | ✅     |
-| 03  | [Chess Game](./chess-game)                                            | Interactive chess game exploring game logic and application development.                                                                                                                                                            | To be updated                                                                                                               | 🚧     |
-| 04  | [Vedic Jyotish](./vedic-jyotish)                                      | Application exploring Vedic astrology concepts and digital experiences.                                                                                                                                                             | To be updated                                                                                                               | 🚧     |
-| 05  | [StowBase](./StowBase)                                                | Full-stack personal inventory management system with real-time tracking, authentication, and PostgreSQL database integration.                                                                                                       | React, TypeScript, Express, Drizzle ORM, PostgreSQL, Java 21, Spring Boot                                                   | ✅     |
-| 06  | [LumenIndex](./lumenindex)                                            | Full-text search engine for indexing and retrieving web pages and documents with relevance-based ranking.                                                                                                                           | Java, Spring Boot, MySQL, Apache Lucene, Thymeleaf, Spring Security                                                         | 🚧     |
-| 07  | [Alder Bank – Banking Application](./banking-application)             | Interactive banking dashboard featuring account management, deposits, withdrawals, fund transfers, and transaction history.                                                                                                         | React, TypeScript, Vite, Node.js                                                                                            | 🚧     |
-| 08  | [RollCall – Attendance Management System](./RollCall)                 | Role-based attendance management platform with administrator, faculty, and student dashboards, attendance analytics, and CSV reporting.                                                                                             | React, TypeScript, Firebase, Firestore, Tailwind CSS, Vite                                                                  | 🚧     |
-| 09  | [Meridian ATM Simulation System](./Meridian-ATM)                      | Interactive ATM and banking simulation featuring Google Sign-In, PIN authentication, withdrawals, deposits, digital receipts, transaction history, and administrative account management.                                           | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore                                                   | 🚧     |
-| 10  | [Athenaeum – Library Management System](./Athenaeum)                  | Full-stack library management platform featuring book cataloging, inventory management, member management, borrowing, returns, overdue fine tracking, and librarian administration.                                                 | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore, Vite                                             | 🚧     |
-| 11  | [Meridian Air – Airline Reservation System](./Meridian-Air)           | Full-stack airline reservation platform featuring flight search, real-time aircraft seat selection, passenger bookings, digital boarding passes, PNR generation, and flight operations management.                                  | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore                                                   | 🚧     |
-| 12  | [Meridian Smart City Guide](./Meridian-Smart-City-Guide)              | Full-stack city discovery platform featuring hotels, restaurants, tourist attractions, destination search, saved itineraries, traveler reviews, and admin management.                                                               | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore, Vite                                             | 🚧     |
-| 13  | [Meridian Supply – Supply Chain Management System](./Meridian-Supply) | Full-stack supply chain management platform featuring inventory management, procurement orders, stock reservation, shipment fulfillment, order tracking, and quality feedback. Includes Java Spring Boot and React implementations. | Java 17, Spring Boot, Spring Security, Hibernate, Spring Data JPA, Thymeleaf, MySQL, React, TypeScript, Firebase, Firestore | 🚧     |
+| # | Project | Description | Technologies | Status |
+|---|---|---|---|---|
+| 01 | [Veritas FraudGuard](./veritas-fraudguard) | AI-powered fraud detection and monitoring platform. | React, TypeScript, Node.js, Gemini API | 🚧 |
+| 02 | [Tic-Tac-Toe](./tic-tac-toe) | Interactive Tic-Tac-Toe game with an engaging user interface. | To be updated | ✅ |
+| 03 | [Chess Game](./chess-game) | Interactive chess game exploring game logic and application development. | To be updated | 🚧 |
+| 04 | [Vedic Jyotish](./vedic-jyotish) | Application exploring Vedic astrology concepts and digital experiences. | To be updated | 🚧 |
+| 05 | [StowBase](./StowBase) | Full-stack personal inventory management system with real-time tracking, authentication, and PostgreSQL database integration. | React, TypeScript, Express, Drizzle ORM, PostgreSQL, Java 21, Spring Boot | ✅ |
+| 06 | [LumenIndex](./lumenindex) | Full-text search engine for indexing and retrieving web pages and documents with relevance-based ranking. | Java, Spring Boot, MySQL, Apache Lucene, Thymeleaf, Spring Security | 🚧 |
+| 07 | [Alder Bank – Banking Application](./banking-application) | Interactive banking dashboard featuring account management, deposits, withdrawals, fund transfers, and transaction history. | React, TypeScript, Vite, Node.js | 🚧 |
+| 08 | [RollCall – Attendance Management System](./RollCall) | Role-based attendance management platform with administrator, faculty, and student dashboards, attendance analytics, and CSV reporting. | React, TypeScript, Firebase, Firestore, Tailwind CSS, Vite | 🚧 |
+| 09 | [Meridian ATM Simulation System](./Meridian-ATM) | Interactive ATM and banking simulation featuring Google Sign-In, PIN authentication, withdrawals, deposits, digital receipts, transaction history, and administrative account management. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore | 🚧 |
+| 10 | [Athenaeum – Library Management System](./Athenaeum) | Full-stack library management platform featuring book cataloging, inventory management, member management, borrowing, returns, overdue fine tracking, and librarian administration. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore, Vite | 🚧 |
+| 11 | [Meridian Air – Airline Reservation System](./Meridian-Air) | Full-stack airline reservation platform featuring flight search, real-time aircraft seat selection, passenger bookings, digital boarding passes, PNR generation, and flight operations management. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore | 🚧 |
+| 12 | [Meridian Smart City Guide](./Meridian-Smart-City-Guide) | Full-stack city discovery platform featuring hotels, restaurants, tourist attractions, destination search, saved itineraries, traveler reviews, and admin management. | React, TypeScript, Tailwind CSS, Firebase Authentication, Cloud Firestore, Vite | 🚧 |
+| 13 | [Meridian Supply – Supply Chain Management System](./Meridian-Supply) | Full-stack supply chain management platform featuring inventory management, procurement orders, stock reservation, shipment fulfillment, order tracking, and quality feedback. Includes Java Spring Boot and React implementations. | Java 17, Spring Boot, Spring Security, Hibernate, Spring Data JPA, Thymeleaf, MySQL, React, TypeScript, Firebase, Firestore | 🚧 |
+| 14 | [VeloCab – Online Cab Booking & Fleet Dispatch System](./velocab-spring-boot) | Java-based cab booking platform featuring rider registration, location-based fare estimation, ride booking and tracking, driver assignment, and fleet administration. | Java 17, Spring Boot, Spring MVC, Spring Security, Hibernate, Spring Data JPA, Thymeleaf, MySQL, Maven | 🚧 |
 
-**🎯 Target: 18+ Projects | Currently: 13 Projects | Remaining: 5+**
+**🎯 Target: 18+ Projects | Currently: 14 Projects | Remaining: 4+**
 
 More projects will be added as I continue exploring new technologies and development concepts.
 
@@ -265,6 +268,21 @@ This repository is not restricted to a single technology stack. Each project is 
 - Optimized Entity Fetching
 - Transaction Management
 
+### 🚖 Cab Booking & Fleet Dispatch Systems
+
+- Rider Registration and Authentication
+- Pickup and Drop-off Location Selection
+- GPS-Based Location Detection
+- Distance and Travel-Time Estimation
+- Dynamic Fare Calculation
+- Multiple Vehicle Categories
+- Ride Booking and Cancellation
+- Booking Status Tracking
+- Driver Assignment and Fleet Availability
+- Driver and Vehicle Management
+- Role-Based Access Control
+- Transactional Booking and Dispatch Operations
+
 ### 🤖 AI & Modern Development
 
 - Google AI Studio (Gemini)
@@ -399,33 +417,45 @@ vibe-coding/
 │   ├── package.json
 │   └── README.md
 │
+├── velocab-spring-boot/
+│   ├── docs/
+│   │   └── screenshots/
+│   │       ├── home.png
+│   │       ├── booking.png
+│   │       ├── trip-tracking.png
+│   │       └── admin-dashboard.png
+│   ├── src/
+│   ├── pom.xml
+│   └── README.md
+│
 └── README.md
 ```
 
-Each project has its own directory and README file containing its overview, features, technology stack, and setup instructions.
+Each project has its own directory and README file containing its overview, features, technology stack, and setup instructions. The VeloCab Java Spring Boot implementation is maintained in `velocab-spring-boot/`.
 
 ---
 
 ## 📈 My Learning Journey
 
-| Area                      | Focus                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| Programming               | Java, JavaScript, TypeScript                                                 |
-| Backend                   | Node.js, Express.js, Spring Boot                                             |
-| Frontend                  | HTML, CSS, React, Tailwind CSS, Thymeleaf                                    |
-| Database                  | MySQL, PostgreSQL, MongoDB, Firebase, Firestore                              |
-| ORM & Persistence         | Hibernate, JPA, Drizzle ORM                                                  |
-| Authentication & Security | JWT, Firebase Authentication, Spring Security, PIN Security                  |
-| API Development           | REST APIs, JWT, SSE                                                          |
-| Banking Systems           | ATM Operations, Transaction Management, Account Security                     |
-| Attendance Systems        | Role-Based Access, Attendance Tracking, Analytics                            |
-| Library Systems           | Catalog Management, Book Circulation, Inventory, Fine Tracking               |
-| Airline Systems           | Flight Booking, Seat Selection, Passenger Reservations, Boarding Passes      |
-| City Guide Applications   | Destination Discovery, Saved Itineraries, Traveler Reviews, Admin Management |
-| Supply Chain Applications | Inventory Management, Procurement, Order Fulfillment, Shipment Tracking      |
-| Search Technologies       | Apache Lucene, Inverted Indexing, BM25                                       |
-| AI Development            | Google Gemini, Google GenAI SDK, Prompt Engineering                          |
-| Tools                     | Git, GitHub, VS Code, Eclipse, Postman, Docker                               |
+| Area | Focus |
+|---|---|
+| Programming | Java, JavaScript, TypeScript |
+| Backend | Node.js, Express.js, Spring Boot |
+| Frontend | HTML, CSS, React, Tailwind CSS, Thymeleaf |
+| Database | MySQL, PostgreSQL, MongoDB, Firebase, Firestore |
+| ORM & Persistence | Hibernate, JPA, Drizzle ORM |
+| Authentication & Security | JWT, Firebase Authentication, Spring Security, PIN Security |
+| API Development | REST APIs, JWT, SSE |
+| Banking Systems | ATM Operations, Transaction Management, Account Security |
+| Attendance Systems | Role-Based Access, Attendance Tracking, Analytics |
+| Library Systems | Catalog Management, Book Circulation, Inventory, Fine Tracking |
+| Airline Systems | Flight Booking, Seat Selection, Passenger Reservations, Boarding Passes |
+| City Guide Applications | Destination Discovery, Saved Itineraries, Traveler Reviews, Admin Management |
+| Supply Chain Applications | Inventory Management, Procurement, Order Fulfillment, Shipment Tracking |
+| Cab Booking Systems | Fare Estimation, Ride Booking, Driver Dispatch, Trip Tracking |
+| Search Technologies | Apache Lucene, Inverted Indexing, BM25 |
+| AI Development | Google Gemini, Google GenAI SDK, Prompt Engineering |
+| Tools | Git, GitHub, VS Code, Eclipse, Postman, Docker |
 
 ---
 
