@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compose — PostVault Mail</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" th:href="@{/mail/inbox}">PostVault Mail</a>
+        <nav>
+            <a class="nav-link" th:href="@{/mail/inbox}"><span>Inbox</span><span th:text="${unreadInboxCount}">0</span></a>
+            <a class="nav-link" th:href="@{/mail/sent}"><span>Sent</span><span th:text="${sentCount}">0</span></a>
+            <a class="nav-link" th:href="@{/mail/trash}"><span>Trash</span><span th:text="${trashCount}">0</span></a>
+            <a class="nav-link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}"><span>Admin Accounts</span></a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <h1 style="margin:0">Compose Email</h1>
+            <a class="btn btn-secondary" th:href="@{/mail/inbox}">Back to Inbox</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="panel" style="padding:24px">
+            <form th:action="@{/mail/send}" th:object="${composeForm}" method="post">
+                <div class="field">
+                    <label for="to">To</label>
+                    <input id="to" th:field="*{to}" type="email" required placeholder="recipient@example.com">
+                    <span class="meta" th:if="${#fields.hasErrors('to')}" th:errors="*{to}"></span>
+                </div>
+                <div class="field">
+                    <label for="cc">CC (comma-separated, optional)</label>
+                    <input id="cc" th:field="*{cc}" type="text" placeholder="team@example.com">
+                </div>
+                <div class="field">
+                    <label for="subject">Subject</label>
+                    <input id="subject" th:field="*{subject}" type="text" required maxlength="200">
+                    <span class="meta" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></span>
+                </div>
+                <div class="field">
+                    <label for="body">Message Body (plain text, encrypted at rest with AES-256-GCM)</label>
+                    <textarea id="body" th:field="*{body}" rows="12" required></textarea>
+                    <span class="meta" th:if="${#fields.hasErrors('body')}" th:errors="*{body}"></span>
+                </div>
+                <button type="submit" class="btn btn-primary">Send via SMTP</button>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

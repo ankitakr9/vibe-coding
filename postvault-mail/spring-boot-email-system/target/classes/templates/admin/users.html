@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Accounts — PostVault Mail</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" th:href="@{/mail/inbox}">PostVault Mail</a>
+        <nav>
+            <a class="nav-link" th:href="@{/mail/inbox}">Inbox</a>
+            <a class="nav-link active" th:href="@{/admin/users}">Admin Accounts</a>
+        </nav>
+        <form th:action="@{/logout}" method="post" style="margin-top:auto">
+            <button type="submit" class="btn btn-secondary" style="width:100%">Sign Out</button>
+        </form>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <h1 style="margin:0">Account Administration</h1>
+        </div>
+
+        <div th:if="${statusMessage}" class="alert alert-success" th:text="${statusMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="panel" style="padding:20px; margin-bottom:24px">
+            <h2 style="margin:0 0 12px 0; font-size:16px">Provision New Account</h2>
+            <form th:action="@{/admin/users/create}" th:object="${newUserForm}" method="post"
+                  style="display:grid; grid-template-columns:1fr 1fr 1fr 140px auto; gap:10px; align-items:end">
+                <div class="field" style="margin:0">
+                    <label for="fullName">Full Name</label>
+                    <input id="fullName" th:field="*{fullName}" type="text" required>
+                </div>
+                <div class="field" style="margin:0">
+                    <label for="email">Email</label>
+                    <input id="email" th:field="*{email}" type="email" required>
+                </div>
+                <div class="field" style="margin:0">
+                    <label for="password">Password (10+ chars)</label>
+                    <input id="password" th:field="*{password}" type="password" required minlength="10">
+                </div>
+                <div class="field" style="margin:0">
+                    <label for="role">Role</label>
+                    <select id="role" name="role">
+                        <option value="USER">USER</option>
+                        <option value="ADMIN">ADMIN</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Create</button>
+            </form>
+        </div>
+
+        <div class="panel" style="margin-bottom:24px">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.fullName}">Name</td>
+                    <td th:text="${user.email}">email</td>
+                    <td th:text="${user.role}">USER</td>
+                    <td th:text="${user.enabled} ? 'Active' : 'Disabled'">Active</td>
+                    <td style="display:flex; gap:8px">
+                        <form th:action="@{'/admin/users/' + ${user.id} + '/toggle'}" method="post">
+                            <button type="submit" class="btn btn-secondary"
+                                    th:text="${user.enabled} ? 'Disable' : 'Enable'">Toggle</button>
+                        </form>
+                        <form th:action="@{'/admin/users/' + ${user.id} + '/role'}" method="post">
+                            <input type="hidden" name="role" th:value="${user.role.name() == 'ADMIN'} ? 'USER' : 'ADMIN'">
+                            <button type="submit" class="btn btn-secondary"
+                                    th:text="${user.role.name() == 'ADMIN'} ? 'Make User' : 'Make Admin'">Role</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 style="font-size:16px; margin:0 0 10px 0">Recent Security Events</h2>
+        <div class="panel">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="entry : ${auditLogs}">
+                    <td class="meta" th:text="${#temporals.format(entry.createdAt, 'yyyy-MM-dd HH:mm')}">Time</td>
+                    <td th:text="${entry.actorEmail}">actor</td>
+                    <td class="meta" th:text="${entry.action}">ACTION</td>
+                    <td th:text="${entry.details}">Details</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "PostVault Mail — Spring Boot Email System",
+  "description": "Complete Java Spring Boot, JavaMail API, MySQL, Hibernate, Thymeleaf, and Spring Security email system with interactive browser preview and full source download.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

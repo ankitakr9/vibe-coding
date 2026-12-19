@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${#strings.capitalize(activeFolder)} + ' — PostVault Mail'">Mailbox</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" th:href="@{/mail/inbox}">PostVault Mail</a>
+        <a class="btn btn-primary" th:href="@{/mail/compose}">Compose</a>
+
+        <nav>
+            <a class="nav-link" th:classappend="${activeFolder == 'inbox'} ? 'active'" th:href="@{/mail/inbox}">
+                <span>Inbox</span>
+                <span th:text="${unreadInboxCount}">0</span>
+            </a>
+            <a class="nav-link" th:classappend="${activeFolder == 'sent'} ? 'active'" th:href="@{/mail/sent}">
+                <span>Sent</span>
+                <span th:text="${sentCount}">0</span>
+            </a>
+            <a class="nav-link" th:classappend="${activeFolder == 'trash'} ? 'active'" th:href="@{/mail/trash}">
+                <span>Trash</span>
+                <span th:text="${trashCount}">0</span>
+            </a>
+            <a class="nav-link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}">
+                <span>Admin Accounts</span>
+            </a>
+        </nav>
+
+        <div style="margin-top:auto">
+            <div class="meta" th:text="${currentUser.email}">user@example.com</div>
+            <form th:action="@{/logout}" method="post" style="margin-top:8px">
+                <button type="submit" class="btn btn-secondary" style="width:100%">Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <h1 style="margin:0" th:text="${#strings.capitalize(activeFolder)}">Inbox</h1>
+            <div style="display:flex; gap:8px">
+                <form th:action="@{/mail/sync}" method="post">
+                    <button type="submit" class="btn btn-secondary">Sync POP3</button>
+                </form>
+            </div>
+        </div>
+
+        <div th:if="${statusMessage}" class="alert alert-success" th:text="${statusMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <form th:action="@{'/mail/' + ${activeFolder}}" method="get" style="display:flex; gap:8px; margin-bottom:16px">
+            <input type="search" name="q" th:value="${query}" placeholder="Search subject or address..."
+                   style="flex:1; padding:8px 12px; border:1px solid var(--border); border-radius:6px">
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </form>
+
+        <div class="panel">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Participant</th>
+                    <th>Subject</th>
+                    <th>Protocol</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(messages)}">
+                    <td colspan="4" class="meta">No messages in this folder.</td>
+                </tr>
+                <tr th:each="msg : ${messages}">
+                    <td th:text="${activeFolder == 'sent'} ? ${msg.recipientAddress} : ${msg.senderAddress}">sender</td>
+                    <td>
+                        <a th:href="@{'/mail/message/' + ${msg.id}}"
+                           th:style="${!msg.read} ? 'font-weight:700' : 'font-weight:400'"
+                           th:text="${msg.subject}">Subject</a>
+                    </td>
+                    <td class="meta" th:text="${msg.protocolUsed}">POP3</td>
+                    <td class="meta" th:text="${#temporals.format(msg.sentOrReceivedAt, 'yyyy-MM-dd HH:mm')}">2026-12-18</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

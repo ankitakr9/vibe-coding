@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initial Admin Setup — PostVault Email</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="auth-shell">
+    <div class="auth-card">
+        <h1 class="brand">First-Run Admin Setup</h1>
+        <p class="meta">Create the initial administrator account. This setup route locks automatically once saved.</p>
+
+        <form th:action="@{/setup}" th:object="${registerForm}" method="post">
+            <div class="field">
+                <label for="fullName">Administrator Name</label>
+                <input id="fullName" th:field="*{fullName}" type="text" required>
+            </div>
+            <div class="field">
+                <label for="email">Administrator Email</label>
+                <input id="email" th:field="*{email}" type="email" required>
+            </div>
+            <div class="field">
+                <label for="password">Strong Password (min 10 characters)</label>
+                <input id="password" th:field="*{password}" type="password" required minlength="10">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Create Administrator</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

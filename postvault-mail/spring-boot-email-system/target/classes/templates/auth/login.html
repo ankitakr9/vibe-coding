@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — PostVault Email</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="auth-shell">
+    <div class="auth-card">
+        <h1 class="brand">PostVault Mail</h1>
+        <p class="meta">Sign in to your encrypted SMTP/POP3 mailbox.</p>
+
+        <div th:if="${statusMessage}" class="alert alert-success" th:text="${statusMessage}"></div>
+        <div th:if="${param.error}" class="alert alert-error">Invalid email or password, or account disabled.</div>
+        <div th:if="${param.logout}" class="alert alert-success">You have signed out safely.</div>
+        <div th:if="${param.expired}" class="alert alert-error">Your session expired. Sign in again.</div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="email">Email Address</label>
+                <input id="email" name="email" type="email" required autocomplete="username" placeholder="alex@postvault.local">
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+        </form>
+
+        <p class="meta" style="margin-top:16px">
+            Need a mailbox account? <a th:href="@{/register}">Create an account</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

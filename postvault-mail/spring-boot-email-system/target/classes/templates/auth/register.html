@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — PostVault Email</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="auth-shell">
+    <div class="auth-card">
+        <h1 class="brand">Create Account</h1>
+        <p class="meta">Passwords are hashed with BCrypt (cost factor 12).</p>
+
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/register}" th:object="${registerForm}" method="post">
+            <div class="field">
+                <label for="fullName">Full Name</label>
+                <input id="fullName" th:field="*{fullName}" type="text" required>
+                <span class="meta" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+            </div>
+            <div class="field">
+                <label for="email">Email Address</label>
+                <input id="email" th:field="*{email}" type="email" required>
+                <span class="meta" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </div>
+            <div class="field">
+                <label for="password">Password (min 10 characters)</label>
+                <input id="password" th:field="*{password}" type="password" required minlength="10">
+                <span class="meta" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+            <button type="submit" class="btn btn-primary full-width">Register</button>
+        </form>
+
+       <p class="meta spacing-top">
+            Already registered? <a th:href="@{/login}">Sign in</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

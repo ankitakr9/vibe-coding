@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${message.subject} + ' — PostVault Mail'">Message Detail</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" th:href="@{/mail/inbox}">PostVault Mail</a>
+        <a class="btn btn-primary" th:href="@{/mail/compose}">Compose</a>
+        <nav>
+            <a class="nav-link" th:href="@{/mail/inbox}"><span>Inbox</span><span th:text="${unreadInboxCount}">0</span></a>
+            <a class="nav-link" th:href="@{/mail/sent}"><span>Sent</span><span th:text="${sentCount}">0</span></a>
+            <a class="nav-link" th:href="@{/mail/trash}"><span>Trash</span><span th:text="${trashCount}">0</span></a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <a class="btn btn-secondary" th:href="@{'/mail/' + ${#strings.toLowerCase(message.folder)}}">Back</a>
+            <form th:action="@{'/mail/message/' + ${message.id} + '/delete'}" method="post">
+                <button type="submit" class="btn btn-danger"
+                        th:text="${message.folder.name() == 'TRASH'} ? 'Delete Permanently' : 'Move to Trash'">Delete</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div style="padding:20px; border-bottom:1px solid var(--border)">
+                <h1 style="margin:0 0 8px 0; font-size:22px" th:text="${message.subject}">Subject</h1>
+                <div class="meta">
+                    From: <span th:text="${message.senderAddress}">sender</span> ·
+                    To: <span th:text="${message.recipientAddress}">recipient</span> ·
+                    Protocol: <span th:text="${message.protocolUsed}">SMTP</span> ·
+                    Status: <span th:text="${message.deliveryStatus}">SENT</span>
+                </div>
+                <div class="meta" th:if="${message.ccAddresses}">
+                    CC: <span th:text="${message.ccAddresses}"></span>
+                </div>
+            </div>
+            <!-- Strict th:text escaping prevents XSS from untrusted inbound email content -->
+            <div class="email-body" th:text="${decryptedBody}"></div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
