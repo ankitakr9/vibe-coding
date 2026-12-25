@@ -1,0 +1,6 @@
+{
+  "name": "OfficeVPN — Core Java Socket VPN",
+  "description": "Office Virtual Private Network built with Core Java, Java Sockets, javax.crypto AES-256-GCM/RSA-2048 encryption, MySQL JDBC, and JavaFX GUI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,10 @@
+# Copy this file to src/main/resources/db.properties and set your local MySQL credentials.
+# Never commit real passwords to version control.
+
+vpn.host=127.0.0.1
+vpn.port=9443
+vpn.subnet.prefix=10.8.0.
+
+db.url=jdbc:mysql://localhost:3306/office_vpn?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=root
+db.password=CHANGE_ME
