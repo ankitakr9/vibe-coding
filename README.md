@@ -6,7 +6,7 @@ Welcome to **Vibe Coding**, my personal development initiative focused on buildi
 
 This repository is a collection of applications built to explore different programming languages, frameworks, architectures, databases, and software development approaches.
 
-My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, Banking Applications, Library Management Systems, Airline Reservation Systems, Supply Chain Management, City Guide Applications, Cab Booking and Fleet Dispatch Systems, Secure Email Management Systems, and AI-powered applications**, while continuously improving my software development skills.
+My goal is to experiment with multiple technology stacks, including **Java Full Stack, MERN Stack, Frontend Development, Backend Development, Database Management, Search Engine Development, Banking Applications, Library Management Systems, Airline Reservation Systems, Supply Chain Management, City Guide Applications, Cab Booking and Fleet Dispatch Systems, Secure Email Management Systems, Secure Networking Applications, and AI-powered applications**, while continuously improving my software development skills.
 
 I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate development. My workflow involves designing detailed prompts, reviewing AI-generated code, debugging, customizing features, and improving application functionality.
 
@@ -41,7 +41,9 @@ I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate deve
 - Develop secure email management applications.
 - Explore SMTP and POP3 email communication protocols.
 - Understand email encryption, authentication, and secure message storage.
-- Explore application security using Spring Security and role-based access control.
+- Build secure TCP client-server communication applications.
+- Explore RSA key exchange and AES-GCM authenticated encryption.
+- Understand Java socket programming, session management, and connection auditing.
 - Improve prompt engineering, debugging, and problem-solving skills.
 - Practice AI-assisted development while maintaining code understanding.
 - Learn by building, experimenting, and continuously improving.
@@ -69,8 +71,9 @@ Here are the projects currently available in this repository.
 | 13 | [Meridian Supply – Supply Chain Management System](./Meridian-Supply) | Full-stack supply chain management platform featuring inventory management, procurement orders, stock reservation, shipment fulfillment, order tracking, and quality feedback. Includes Java Spring Boot and React implementations. | Java 17, Spring Boot, Spring Security, Hibernate, Spring Data JPA, Thymeleaf, MySQL, React, TypeScript, Firebase, Firestore | 🚧 |
 | 14 | [VeloCab – Online Cab Booking & Fleet Dispatch System](./velocab-spring-boot) | Java-based cab booking platform featuring rider registration, location-based fare estimation, ride booking and tracking, driver assignment, and fleet administration. | Java 17, Spring Boot, Spring MVC, Spring Security, Hibernate, Spring Data JPA, Thymeleaf, MySQL, Maven | 🚧 |
 | 15 | [PostVault Mail – Secure Email Management System](./postvault-mail) | Secure email management application featuring user authentication, SMTP email sending, POP3 email retrieval, encrypted email storage, inbox management, and administrative account management. | Java 17, Spring Boot 3.3.5, Spring Security 6, Jakarta Mail, Hibernate, Spring Data JPA, MySQL 8, Thymeleaf, Maven | 🚧 |
+| 16 | [OfficeVPN – Secure Office Communication System](./officevpn) | Secure office communication application featuring encrypted TCP client-server connections, RSA-2048 key exchange, AES-256-GCM messaging, employee access management, session monitoring, and security audit logs. Includes a JavaFX desktop application and interactive browser workbench. | Java 17+, JavaFX 21, Java Sockets, Java Security API, JDBC, MySQL 8, Maven, JavaScript, Web Crypto API, Vite | 🚧 |
 
-**🎯 Target: 18+ Projects | Currently: 15 Projects | Remaining: 3+**
+**🎯 Target: 18+ Projects | Currently: 16 Projects | Remaining: 2+**
 
 More projects will be added as I continue exploring new technologies and development concepts.
 
@@ -309,6 +312,24 @@ This repository is not restricted to a single technology stack. Each project is 
 - Security Audit Logging
 - Environment-Based Secret Management
 
+### 🔐 Secure Networking & VPN Communication
+
+- Java TCP Socket Programming
+- Client-Server Communication
+- Multithreaded Connection Handling
+- ExecutorService
+- ConcurrentHashMap
+- RSA-2048 Key Exchange
+- AES-256-GCM Authenticated Encryption
+- SecureRandom
+- SHA-256 Digest Verification
+- Message Integrity and Tamper Detection
+- Session and Access Management
+- Encrypted Message Relay
+- Connection Audit Logging
+- JavaFX Desktop Applications
+- Web Crypto API
+
 ### 🤖 AI & Modern Development
 
 - Google AI Studio (Gemini)
@@ -358,81 +379,33 @@ My workflow:
 vibe-coding/
 │
 ├── veritas-fraudguard/
-│   └── README.md
-│
 ├── tic-tac-toe/
-│   └── README.md
-│
 ├── chess-game/
-│   └── README.md
-│
 ├── vedic-jyotish/
-│   └── README.md
-│
 ├── StowBase/
-│   └── README.md
-│
 ├── lumenindex/
-│   ├── docs/
-│   │   └── screenshots/
-│   └── README.md
-│
 ├── banking-application/
-│   ├── docs/
-│   │   └── screenshots/
-│   ├── src/
-│   └── README.md
-│
 ├── RollCall/
-│   └── README.md
-│
 ├── Meridian-ATM/
-│   └── README.md
-│
 ├── Athenaeum/
-│   ├── docs/
-│   │   └── screenshots/
-│   ├── src/
-│   └── README.md
-│
 ├── Meridian-Air/
-│   ├── docs/
-│   │   └── screenshots/
-│   ├── src/
-│   └── README.md
-│
 ├── Meridian-Smart-City-Guide/
-│   ├── docs/
-│   │   └── screenshots/
-│   ├── src/
-│   └── README.md
-│
 ├── Meridian-Supply/
-│   ├── docs/
-│   │   └── screenshots/
-│   ├── spring-boot-app/
-│   │   ├── docs/
-│   │   │   └── screenshots/
-│   │   ├── src/
-│   │   ├── pom.xml
-│   │   └── README.md
-│   ├── src/
-│   ├── package.json
-│   └── README.md
-│
+│   └── spring-boot-app/
 ├── velocab-spring-boot/
-│   ├── docs/
-│   │   └── screenshots/
-│   ├── src/
-│   ├── pom.xml
-│   └── README.md
-│
 ├── postvault-mail/
 │   └── spring-boot-email-system/
-│       ├── src/
-│       ├── pom.xml
-│       ├── .env.example
-│       └── README.md
+│
+├── officevpn/
+│   ├── office-vpn-java/
+│   │   ├── src/
+│   │   ├── sql/
+│   │   └── pom.xml
+│   ├── src/
+│   ├── docs/
+│   │   └── screenshots/
+│   ├── package.json
+│   └── README.md
 │
 └── README.md
 ```
@@ -464,6 +437,7 @@ The PostVault Mail Spring Boot implementation is maintained in `postvault-mail/s
 | Supply Chain Applications | Inventory Management, Procurement, Order Fulfillment, Shipment Tracking |
 | Cab Booking Systems | Fare Estimation, Ride Booking, Driver Dispatch, Trip Tracking |
 | Email Management Systems | SMTP, POP3, Email Encryption, Secure Message Storage |
+| Secure Networking | TCP Sockets, RSA Key Exchange, AES-GCM, Encrypted Messaging, Session Auditing |
 | Search Technologies | Apache Lucene, Inverted Indexing, BM25 |
 | AI Development | Google Gemini, Google GenAI SDK, Prompt Engineering |
 | Tools | Git, GitHub, VS Code, Eclipse, Postman, Docker, Maven |
