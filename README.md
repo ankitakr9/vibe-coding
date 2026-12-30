@@ -44,6 +44,11 @@ I use **Google AI Studio (Gemini)** as an AI coding assistant to accelerate deve
 - Build secure TCP client-server communication applications.
 - Explore RSA key exchange and AES-GCM authenticated encryption.
 - Understand Java socket programming, session management, and connection auditing.
+- Build secure crime records and FIR management applications.
+- Enable citizens to submit and track complaints online.
+- Explore complaint-to-FIR escalation and transactional record creation.
+- Implement dynamic multi-criteria search using Hibernate Specifications.
+- Strengthen role-based authorization, ownership validation, and audit logging.
 - Improve prompt engineering, debugging, and problem-solving skills.
 - Practice AI-assisted development while maintaining code understanding.
 - Learn by building, experimenting, and continuously improving.
@@ -72,8 +77,9 @@ Here are the projects currently available in this repository.
 | 14 | [VeloCab – Online Cab Booking & Fleet Dispatch System](./velocab-spring-boot) | Java-based cab booking platform featuring rider registration, location-based fare estimation, ride booking and tracking, driver assignment, and fleet administration. | Java 17, Spring Boot, Spring MVC, Spring Security, Hibernate, Spring Data JPA, Thymeleaf, MySQL, Maven | 🚧 |
 | 15 | [PostVault Mail – Secure Email Management System](./postvault-mail) | Secure email management application featuring user authentication, SMTP email sending, POP3 email retrieval, encrypted email storage, inbox management, and administrative account management. | Java 17, Spring Boot 3.3.5, Spring Security 6, Jakarta Mail, Hibernate, Spring Data JPA, MySQL 8, Thymeleaf, Maven | 🚧 |
 | 16 | [OfficeVPN – Secure Office Communication System](./officevpn) | Secure office communication application featuring encrypted TCP client-server connections, RSA-2048 key exchange, AES-256-GCM messaging, employee access management, session monitoring, and security audit logs. Includes a JavaFX desktop application and interactive browser workbench. | Java 17+, JavaFX 21, Java Sockets, Java Security API, JDBC, MySQL 8, Maven, JavaScript, Web Crypto API, Vite | 🚧 |
+| 17 | [Crime Records Management System (CRMS)](./crime-records-management-system) | Secure role-based crime records and FIR management platform featuring citizen complaint submission and tracking, administrative review, complaint-to-FIR escalation, dynamic multi-criteria search, and security audit logging. | Java 21, Spring Boot 3.3.5, Spring Security 6, Hibernate ORM, Spring Data JPA, MySQL 8, Thymeleaf, Maven | 🚧 |
 
-**🎯 Target: 18+ Projects | Currently: 16 Projects | Remaining: 2+**
+**🎯 Target: 18+ Projects | Currently: 17 Projects | Remaining: 1+**
 
 More projects will be added as I continue exploring new technologies and development concepts.
 
@@ -330,6 +336,22 @@ This repository is not restricted to a single technology stack. Each project is 
 - JavaFX Desktop Applications
 - Web Crypto API
 
+### 🚔 Crime Records & Law Enforcement Management
+
+- Crime Record and FIR Management
+- Citizen Complaint Submission and Tracking
+- Complaint Review and Approval Workflows
+- Complaint-to-FIR Escalation
+- Role-Based Administrator and Citizen Access
+- Dynamic Search with Hibernate Criteria API
+- Spring Data JPA Specifications
+- Complaint Ownership Validation
+- IDOR Prevention
+- Transaction Management with `@Transactional`
+- BCrypt Password Hashing
+- CSRF and Session Protection
+- Security and Administrative Audit Logging
+
 ### 🤖 AI & Modern Development
 
 - Google AI Studio (Gemini)
@@ -396,6 +418,11 @@ vibe-coding/
 ├── postvault-mail/
 │   └── spring-boot-email-system/
 │
+├── crime-records-management-system/
+│   ├── spring-boot-project/
+│   ├── docs/
+│   │   └── screenshots/
+│   └── README.md
 ├── officevpn/
 │   ├── office-vpn-java/
 │   │   ├── src/
@@ -415,6 +442,8 @@ Each project has its own directory and README file containing its overview, feat
 The VeloCab Java Spring Boot implementation is maintained in `velocab-spring-boot/`.
 
 The PostVault Mail Spring Boot implementation is maintained in `postvault-mail/spring-boot-email-system/`.
+
+The Crime Records Management System implementation is maintained in `crime-records-management-system/spring-boot-project/`.
 
 ---
 
@@ -438,6 +467,7 @@ The PostVault Mail Spring Boot implementation is maintained in `postvault-mail/s
 | Cab Booking Systems | Fare Estimation, Ride Booking, Driver Dispatch, Trip Tracking |
 | Email Management Systems | SMTP, POP3, Email Encryption, Secure Message Storage |
 | Secure Networking | TCP Sockets, RSA Key Exchange, AES-GCM, Encrypted Messaging, Session Auditing |
+| Crime Records Management | Crime Records, FIRs, Citizen Complaints, Dynamic Search, RBAC, Audit Logging |
 | Search Technologies | Apache Lucene, Inverted Indexing, BM25 |
 | AI Development | Google Gemini, Google GenAI SDK, Prompt Engineering |
 | Tools | Git, GitHub, VS Code, Eclipse, Postman, Docker, Maven |
