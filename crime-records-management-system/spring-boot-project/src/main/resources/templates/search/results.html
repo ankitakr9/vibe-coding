@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Search Crime Records &amp; FIRs — CRMS</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="container">
+    <h1 style="margin-top:0; font-size:1.5rem;">Search Crime Records &amp; FIRs</h1>
+    <p style="color:var(--muted); margin-top:0.25rem; font-size:0.875rem;">
+        Dynamic Hibernate ORM Criteria query filtered by Case ID, suspect details, date range, status, and record type.
+    </p>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <form th:action="@{/search}" method="get" class="card">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="caseId">Case ID or FIR Number</label>
+                <input id="caseId" name="caseId" th:value="${caseId}" placeholder="e.g. CR-2026-0142 or FIR-2026-0881">
+            </div>
+            <div class="form-group">
+                <label for="suspect">Suspect Details</label>
+                <input id="suspect" name="suspect" th:value="${suspect}" placeholder="e.g. CCTV, contractor, mule KYC">
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="fromDate">Date From</label>
+                <input id="fromDate" name="fromDate" type="date" th:value="${fromDate}">
+            </div>
+            <div class="form-group">
+                <label for="toDate">Date To</label>
+                <input id="toDate" name="toDate" type="date" th:value="${toDate}">
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="status">Case Status</label>
+                <select id="status" name="status">
+                    <option value="">All Statuses</option>
+                    <option th:each="s : ${statuses}"
+                            th:value="${s}"
+                            th:text="${s}"
+                            th:selected="${selectedStatus == s}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="type">Record Type</label>
+                <select id="type" name="type">
+                    <option value="ALL" th:selected="${recordType == 'ALL'}">Crime Records &amp; FIRs</option>
+                    <option value="CRIMES" th:selected="${recordType == 'CRIMES'}">Crime Records Only</option>
+                    <option value="FIRS" th:selected="${recordType == 'FIRS'}">FIRs Only</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="q">General Keyword (Title, Category, Location, Officer, Summary)</label>
+            <input id="q" name="q" th:value="${query}" placeholder="Enter any keyword...">
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+            <button type="submit" class="btn btn-primary">Search Records</button>
+            <a th:href="@{/search}" class="btn">Clear Filters</a>
+        </div>
+    </form>
+
+    <div class="card" th:if="${recordType == 'ALL' or recordType == 'CRIMES'}">
+        <h2 style="margin-top:0; font-size:1rem;">
+            Matching Crime Records (<span th:text="${#lists.size(crimeResults)}">0</span>)
+        </h2>
+        <p th:if="${#lists.isEmpty(crimeResults)}" style="color:var(--muted); font-size:0.875rem;">
+            No crime records matched your search criteria.
+        </p>
+        <table th:unless="${#lists.isEmpty(crimeResults)}">
+            <thead>
+            <tr>
+                <th>Case ID</th>
+                <th>Title &amp; Location</th>
+                <th>Suspect Details</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Incident Date</th>
+                <th sec:authorize="hasRole('ADMIN')">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${crimeResults}">
+                <td class="mono" th:text="${c.caseId}"></td>
+                <td>
+                    <div style="font-weight:600;" th:text="${c.title}"></div>
+                    <div style="font-size:0.75rem; color:var(--muted);" th:text="${c.location}"></div>
+                </td>
+                <td th:text="${c.suspectInfo != null and !c.suspectInfo.isBlank() ? c.suspectInfo : '—'}"></td>
+                <td th:text="${c.category}"></td>
+                <td th:text="${c.status}"></td>
+                <td class="mono" th:text="${c.incidentDate}"></td>
+                <td sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{'/admin/crimes/' + ${c.id} + '/edit'}" class="btn">Edit</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" th:if="${recordType == 'ALL' or recordType == 'FIRS'}">
+        <h2 style="margin-top:0; font-size:1rem;">
+            Matching FIRs (<span th:text="${#lists.size(firResults)}">0</span>)
+        </h2>
+        <p th:if="${#lists.isEmpty(firResults)}" style="color:var(--muted); font-size:0.875rem;">
+            No FIRs matched your search criteria.
+        </p>
+        <table th:unless="${#lists.isEmpty(firResults)}">
+            <thead>
+            <tr>
+                <th>FIR Number</th>
+                <th>Case ID</th>
+                <th>Police Station &amp; Summary</th>
+                <th>Suspect Details</th>
+                <th>Officer In Charge</th>
+                <th>Filed Date</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${firResults}">
+                <td class="mono" th:text="${f.firNumber}"></td>
+                <td class="mono" th:text="${f.crimeRecord.caseId}"></td>
+                <td>
+                    <div style="font-weight:600;" th:text="${f.policeStation}"></div>
+                    <div style="font-size:0.75rem; color:var(--muted);" th:text="${f.summary}"></div>
+                </td>
+                <td th:text="${f.crimeRecord.suspectInfo != null and !f.crimeRecord.suspectInfo.isBlank() ? f.crimeRecord.suspectInfo : '—'}"></td>
+                <td th:text="${f.officerInCharge}"></td>
+                <td class="mono" th:text="${f.filedDate}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

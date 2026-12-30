@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="topbar" class="topbar">
+    <a th:href="@{/}" class="topbar-brand">Crime Records Management System</a>
+    <nav class="topbar-nav">
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Dashboard</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/crimes}">Crime Records</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/firs}">FIRs</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/complaints}">Complaints</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/audit-logs}">Audit Logs</a>
+        <a sec:authorize="hasRole('USER')" th:href="@{/citizen/dashboard}">My Complaints</a>
+        <a sec:authorize="hasRole('USER')" th:href="@{/citizen/complaints/new}">File Complaint</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/search}">Search</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn">Sign Out</button>
+        </form>
+    </nav>
+</header>
+</body>
+</html>

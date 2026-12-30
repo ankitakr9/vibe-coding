@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Complaints — CRMS</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+        <h1 style="margin:0; font-size:1.5rem;">My Complaints</h1>
+        <a th:href="@{/citizen/complaints/new}" class="btn btn-primary">File New Complaint</a>
+    </div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Complaint ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Incident Date</th>
+                <th>Status</th>
+                <th>Details</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="cmp : ${complaints}">
+                <td class="mono" th:text="${cmp.complaintId}"></td>
+                <td th:text="${cmp.title}"></td>
+                <td th:text="${cmp.category}"></td>
+                <td class="mono" th:text="${cmp.incidentDate}"></td>
+                <td th:text="${cmp.status}"></td>
+                <td><a th:href="@{'/citizen/complaints/' + ${cmp.id}}" class="btn">View</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

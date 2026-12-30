@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Audit Logs — CRMS</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="container">
+    <h1 style="margin-top:0; font-size:1.5rem;">Security &amp; CRUD Audit Logs</h1>
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>Actor</th>
+                <th>Role</th>
+                <th>Action</th>
+                <th>Reference</th>
+                <th>Details</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="log : ${logs}">
+                <td class="mono" th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:text="${log.actorEmail}"></td>
+                <td class="mono" th:text="${log.actorRole}"></td>
+                <td class="mono" th:text="${log.action}"></td>
+                <td class="mono" th:text="${log.entityRef}"></td>
+                <td th:text="${log.details}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard — CRMS</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+        <h1 style="margin:0; font-size:1.5rem;">Operations Dashboard</h1>
+        <a th:href="@{/admin/crimes/new}" class="btn btn-primary">Add Crime Record</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="card" style="margin:0;">
+            <div class="stat-label">Total Crime Records</div>
+            <div class="stat-value" th:text="${totalCrimes}">0</div>
+        </div>
+        <div class="card" style="margin:0;">
+            <div class="stat-label">Open Cases</div>
+            <div class="stat-value" th:text="${openCrimes}">0</div>
+        </div>
+        <div class="card" style="margin:0;">
+            <div class="stat-label">Registered FIRs</div>
+            <div class="stat-value" th:text="${totalFirs}">0</div>
+        </div>
+        <div class="card" style="margin:0;">
+            <div class="stat-label">Pending Complaints</div>
+            <div class="stat-value" th:text="${pendingComplaints}">0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0; font-size:1rem;">Recent Crime Records</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Case ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Officer</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${recentCrimes}">
+                <td class="mono" th:text="${c.caseId}"></td>
+                <td th:text="${c.title}"></td>
+                <td th:text="${c.category}"></td>
+                <td th:text="${c.assignedOfficer}"></td>
+                <td th:text="${c.status}"></td>
+                <td class="mono" th:text="${c.incidentDate}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Complaint Details — CRMS</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="container" style="max-width:720px;">
+    <div class="card">
+        <p class="mono" style="color:var(--muted); margin:0;" th:text="${complaint.complaintId}"></p>
+        <h1 style="margin:0.25rem 0 1rem; font-size:1.375rem;" th:text="${complaint.title}"></h1>
+        <p><strong>Status:</strong> <span th:text="${complaint.status}"></span></p>
+        <p><strong>Category:</strong> <span th:text="${complaint.category}"></span></p>
+        <p><strong>Location:</strong> <span th:text="${complaint.location}"></span></p>
+        <p><strong>Incident Date:</strong> <span th:text="${complaint.incidentDate}"></span></p>
+        <p th:text="${complaint.description}"></p>
+        <p th:if="${complaint.adminRemarks}"><strong>Officer Remarks:</strong> <span th:text="${complaint.adminRemarks}"></span></p>
+        <p th:if="${complaint.linkedFir != null}"><strong>Linked FIR:</strong> <span class="mono" th:text="${complaint.linkedFir.firNumber}"></span></p>
+        <a th:href="@{/citizen/dashboard}" class="btn">Back to Complaints</a>
+    </div>
+</main>
+</body>
+</html>

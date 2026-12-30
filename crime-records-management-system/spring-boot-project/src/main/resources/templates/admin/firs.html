@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FIR Records — CRMS</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+        <h1 style="margin:0; font-size:1.5rem;">First Information Reports (FIR)</h1>
+        <a th:href="@{/admin/firs/new}" class="btn btn-primary">Register FIR</a>
+    </div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>FIR Number</th>
+                <th>Case ID</th>
+                <th>Police Station</th>
+                <th>Complainant</th>
+                <th>Officer</th>
+                <th>Filed Date</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${firs}">
+                <td class="mono" th:text="${f.firNumber}"></td>
+                <td class="mono" th:text="${f.crimeRecord.caseId}"></td>
+                <td th:text="${f.policeStation}"></td>
+                <td th:text="${f.filedByName}"></td>
+                <td th:text="${f.officerInCharge}"></td>
+                <td class="mono" th:text="${f.filedDate}"></td>
+                <td>
+                    <form th:action="@{'/admin/firs/' + ${f.id} + '/delete'}" method="post" style="margin:0;">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Crime Records — CRMS</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+        <h1 style="margin:0; font-size:1.5rem;">Crime Records</h1>
+        <a th:href="@{/admin/crimes/new}" class="btn btn-primary">New Crime Record</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Case ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Location</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${crimes}">
+                <td class="mono" th:text="${c.caseId}"></td>
+                <td th:text="${c.title}"></td>
+                <td th:text="${c.category}"></td>
+                <td th:text="${c.severity}"></td>
+                <td th:text="${c.status}"></td>
+                <td th:text="${c.location}"></td>
+                <td style="white-space:nowrap;">
+                    <a th:href="@{'/admin/crimes/' + ${c.id} + '/edit'}" class="btn">Edit</a>
+                    <form th:action="@{'/admin/crimes/' + ${c.id} + '/delete'}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

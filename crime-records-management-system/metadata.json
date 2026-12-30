@@ -1,0 +1,6 @@
+{
+  "name": "Crime Records Management System",
+  "description": "Complete Java Spring Boot, MySQL, Thymeleaf, Spring Security, and Hibernate ORM Crime Records Management System with downloadable Maven source code and an interactive role-based browser preview.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

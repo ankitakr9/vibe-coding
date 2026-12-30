@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Register FIR — CRMS</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="container" style="max-width:720px;">
+    <div class="card">
+        <h1 style="margin-top:0; font-size:1.25rem;">Register Official FIR</h1>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <form th:action="@{/admin/firs}" th:object="${fir}" method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="firNumber">FIR Number</label>
+                    <input id="firNumber" th:field="*{firNumber}" required placeholder="FIR-2026-0901">
+                </div>
+                <div class="form-group">
+                    <label for="crimeRecordId">Linked Crime Record</label>
+                    <select id="crimeRecordId" name="crimeRecordId" required>
+                        <option th:each="c : ${crimes}" th:value="${c.id}"
+                                th:text="${c.caseId + ' — ' + c.title}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="policeStation">Police Station</label>
+                    <input id="policeStation" th:field="*{policeStation}" required>
+                </div>
+                <div class="form-group">
+                    <label for="filedDate">Filed Date</label>
+                    <input id="filedDate" type="date" th:field="*{filedDate}" required>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="filedByName">Filed By</label>
+                    <input id="filedByName" th:field="*{filedByName}" required>
+                </div>
+                <div class="form-group">
+                    <label for="officerInCharge">Officer In Charge</label>
+                    <input id="officerInCharge" th:field="*{officerInCharge}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="summary">Summary</label>
+                <textarea id="summary" th:field="*{summary}" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Register FIR</button>
+            <a th:href="@{/admin/firs}" class="btn">Cancel</a>
+        </form>
+    </div>
+</main>
+</body>
+</html>

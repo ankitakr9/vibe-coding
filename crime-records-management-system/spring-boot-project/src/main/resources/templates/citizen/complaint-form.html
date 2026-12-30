@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>File Complaint — CRMS</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="container" style="max-width:720px;">
+    <div class="card">
+        <h1 style="margin-top:0; font-size:1.25rem;">File a New Complaint</h1>
+        <form th:action="@{/citizen/complaints}" th:object="${complaint}" method="post">
+            <div class="form-group">
+                <label for="title">Complaint Subject</label>
+                <input id="title" th:field="*{title}" required>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input id="category" th:field="*{category}" required>
+                </div>
+                <div class="form-group">
+                    <label for="incidentDate">Incident Date</label>
+                    <input id="incidentDate" type="date" th:field="*{incidentDate}" required>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input id="location" th:field="*{location}" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactPhone">Contact Phone</label>
+                    <input id="contactPhone" th:field="*{contactPhone}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="description">Incident Description</label>
+                <textarea id="description" th:field="*{description}" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Complaint</button>
+            <a th:href="@{/citizen/dashboard}" class="btn">Cancel</a>
+        </form>
+    </div>
+</main>
+</body>
+</html>
