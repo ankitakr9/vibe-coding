@@ -1,0 +1,6 @@
+{
+  "name": "TraceVault — Bug Tracking System",
+  "description": "Full-featured bug tracking and project management system modeled on Spring Boot, MySQL, Thymeleaf, Spring Security, and Hibernate ORM, with downloadable Maven source code.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
